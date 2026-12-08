@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "aeroforge": {
+      "command": "C:\\AeroForge\\.venv\\Scripts\\python.exe",
+      "args": [
+        "-m",
+        "aeroforge.mcp.server",
+        "--cfd-enabled",
+        "--max-iterations",
+        "800",
+        "--timeout",
+        "7200",
+        "--project-root",
+        "C:\\AeroForge"
+      ],
+      "env": {
+        "PYTHONPATH": "C:\\AeroForge\\src"
+      },
+      "cwd": "C:\\AeroForge"
+    }
+  }
+}

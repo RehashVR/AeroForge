@@ -1,0 +1,26 @@
+{
+  "case_id": "case_b2ce28f1",
+  "case_dir": "C:\\AeroForge\\runs\\case_b2ce28f1",
+  "geometry_id": "naca0012_160pts_9ac44b75",
+  "mesh_path": "C:\\AeroForge\\runs\\case_b2ce28f1\\mesh.su2b",
+  "mesh_hash": "af87a912cb946cc7b2cbdabd49d42f5e4bfd684105e7fbbd1fbc8598d2c4444e",
+  "config_path": "C:\\AeroForge\\runs\\case_b2ce28f1\\case.cfg",
+  "config_hash": "d5bdeecf63e2720a93a6af7d32a6963a133a8e5a8a3c459f6194f432a977bd40",
+  "reference_conditions": {
+    "alpha_deg": 2.0,
+    "velocity": 30.0,
+    "density": 1.225,
+    "dynamic_viscosity": 1.7894e-05,
+    "temperature": 288.15,
+    "chord": 1.0
+  },
+  "solver": {
+    "executable": "C:\\AeroForge\\SU2\\bin\\SU2_CFD.exe",
+    "profile": "inc_rans_sst_steady",
+    "max_iterations": 800,
+    "cfl": 1.0,
+    "cfl_adapt": true
+  },
+  "status": "prepared",
+  "created": 1796457209.6293817
+}

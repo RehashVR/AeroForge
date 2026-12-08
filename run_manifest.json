@@ -1,0 +1,52 @@
+{
+  "geometry_hash": "9e2c699592ff20576b5d654b71d69f92132d7a6b2e1a07e2915dce09c669f886",
+  "domain_configuration": {
+    "farfield_height": 10.0,
+    "farfield_length": 20.0,
+    "padding_size": 5.0,
+    "chord": 1.0
+  },
+  "mesh_configuration": {
+    "mesh_size_min": 0.001,
+    "mesh_size_max": 0.5
+  },
+  "boundary_layer_parameters": {
+    "thickness": 0.01,
+    "layers": 5,
+    "growth_rate": 1.2
+  },
+  "gmsh_version": "4.15.2",
+  "node_count": 1412,
+  "cell_count": 2034,
+  "element_distribution": {
+    "triangles": 1444,
+    "quads": 590,
+    "lines": 727,
+    "quadlines": 402
+  },
+  "quality_statistics": {
+    "triangles_minSICN": {
+      "min": 0.2314047472025351,
+      "max": 1.0,
+      "mean": 0.9109323586390843,
+      "median": 0.9413314853199763,
+      "p5": 0.7211909529230742,
+      "p95": 0.9992299228093597,
+      "invalid_count": 0,
+      "total_count": 1444
+    },
+    "quads_minSICN": {
+      "min": 0.23716591120294575,
+      "max": 0.9998802672836207,
+      "mean": 0.43182600110681996,
+      "median": 0.33863048252677563,
+      "p5": 0.24303933405202954,
+      "p95": 0.9995251811408026,
+      "invalid_count": 0,
+      "total_count": 590
+    }
+  },
+  "export_format": ".msh",
+  "file_hash": "5b0a98fd5c58c194d6c198ba33fc594d3eada42ba83fd4eb47c3ec54975e93d7",
+  "timestamp": "2026-12-03T04:31:09.834575+00:00"
+}

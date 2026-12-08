@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aeroforge"
+version = "1.0.0"
+description = "Aerodynamic design, CFD automation, analysis, and optimization platform"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{name = "AeroForge Project"}]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.0",
+    "pint>=0.21",
+    "pytest>=7.0",
+    "gmsh>=4.15",
+    "mcp>=2.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8",
+    "ty>=1.0",
+]
+docs = []
+
+[project.scripts]
+aeroforge-mcp = "aeroforge.mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["aeroforge*"]
+
+[tool.setuptools.package-data]
+aeroforge = ["*.pyi", "*.py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+addopts = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+[tool.ruff]
+select = ["E", "F", "I", "N", "Q", "S"]
+ignore = ["E501", "B008", "S101", "S103", "S603", "S607"]

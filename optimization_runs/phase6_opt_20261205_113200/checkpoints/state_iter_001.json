@@ -1,0 +1,88 @@
+{
+  "config": {
+    "study_id": "phase6_opt_20261205_113200",
+    "output_dir": "C:\\AeroForge\\optimization_runs\\phase6_opt_20261205_113200",
+    "baseline_cl": 0.226401,
+    "baseline_cd": 0.008855,
+    "cl_tolerance": 0.02,
+    "max_evaluations": 6,
+    "random_seed": 42,
+    "cfd_max_iterations": 800,
+    "cfd_timeout_seconds": 7200.0,
+    "cfl_adapt": true,
+    "use_medium_mesh": true
+  },
+  "candidates": [
+    {
+      "design_variables": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "geometry_hash": "9b0299449866c7a21ffaa853a0feefb38ee53b495563b129ac96cc1a4f8d0e81",
+      "iteration": 0,
+      "parent_candidate": null,
+      "surrogate_prediction": null,
+      "creation_time": 1796450520.491202
+    }
+  ],
+  "cfd_results": [
+    {
+      "candidate_hash": "9b0299449866c7a21ffaa853a0feefb38ee53b495563b129ac96cc1a4f8d0e81",
+      "success": true,
+      "converged": true,
+      "cl": 0.2263938622,
+      "cd": 0.008855224076,
+      "cm": null,
+      "l_over_d": 25.56613590542415,
+      "rms_residuals": {
+        "rms[P]": -7.291239071
+      },
+      "yplus_stats": {
+        "min": 0.5493280291557312,
+        "mean": 2.1681150316067463,
+        "median": 2.105489730834961,
+        "p95": 3.2314034819602964,
+        "max": 3.815587043762207,
+        "n_points": 318
+      },
+      "runtime_seconds": 1193.7052555084229,
+      "mesh_hash": "e6b2b27f03c681b70cd810aab866ce6e4bec83f3810c8331f6649c7eee29157b",
+      "config_hash": "d5bdeecf63e2720a93a6af7d32a6963a133a8e5a8a3c459f6194f432a977bd40",
+      "error_message": null,
+      "evaluation_time": 1796451714.1964576
+    },
+    {
+      "candidate_hash": "738ff7eef1ab213df55ec579a9cb88be003e0c8c5f8863017a8229796190622a",
+      "success": true,
+      "converged": true,
+      "cl": 0.2269356158,
+      "cd": 0.008854669694,
+      "cm": null,
+      "l_over_d": 25.628919388576797,
+      "rms_residuals": {
+        "rms[P]": -7.310733281
+      },
+      "yplus_stats": {
+        "min": 0.5658735632896423,
+        "mean": 2.1812186524178245,
+        "median": 2.1103932857513428,
+        "p95": 3.233166170120239,
+        "max": 3.8168039321899414,
+        "n_points": 318
+      },
+      "runtime_seconds": 1833.3300795555115,
+      "mesh_hash": "4e45fd9d7b16d5b1ecaba38d84c7c8a1342435e69d7e97e4918219d9f7f5b7df",
+      "config_hash": "d5bdeecf63e2720a93a6af7d32a6963a133a8e5a8a3c459f6194f432a977bd40",
+      "error_message": null,
+      "evaluation_time": 1796453547.5678658
+    }
+  ],
+  "best_feasible_idx": 1,
+  "best_feasible_cd": 0.008854669694,
+  "current_iteration": 1,
+  "total_evaluations": 2,
+  "rng_state": null,
+  "start_time": 1796450520.4427197
+}

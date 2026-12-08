@@ -1,0 +1,67 @@
+{
+  "case": "phase5_smoke",
+  "su2_executable": "C:\\AeroForge\\SU2\\bin\\SU2_CFD.exe",
+  "su2_version": "SU2 v8.6.0 \"Harrier\"",
+  "conditions": {
+    "chord_m": 1.0,
+    "velocity_ms": 30.0,
+    "density_kgm3": 1.225,
+    "viscosity_Pas": 1.7894e-05,
+    "temperature_K": 288.15,
+    "alpha_deg": 2.0,
+    "reynolds": 2053761.0372191798,
+    "mach": 0.08815827781303255,
+    "q_inf_Pa": 551.25
+  },
+  "mesh": {
+    "file": "mesh.su2b",
+    "sha256": "c87fba8d93f7eb4bc209d42b70609fd6c0a951a0a3893d4417963200fb1411d9",
+    "stats": {
+      "n_nodes": 171864,
+      "n_volume_elements": 334812,
+      "n_triangles": 326837,
+      "n_quads": 7975,
+      "boundary_edge_counts": {
+        "airfoil_wall": 319,
+        "inlet": 77,
+        "outlet": 81,
+        "farfield_upper": 232,
+        "farfield_lower": 232
+      },
+      "quality": {
+        "triangle_radius_ratio_min": 0.10071263717943037,
+        "triangle_radius_ratio_mean": 0.9917513280088355,
+        "quad_max_angle_dev_min": 0.0018940787567345296,
+        "quad_max_angle_dev_mean": 0.7024707014334706,
+        "quad_max_angle_dev_max": 41.2545737949589
+      }
+    }
+  },
+  "boundary_layer": {
+    "first_layer_height_m": 2.3932202937757484e-05,
+    "n_layers": 25,
+    "growth_rate": 1.2140248697568934,
+    "total_thickness_m": 0.01415108638121902,
+    "y_plus_target": 1.0,
+    "cf_flat_plate": 0.0033115004044558093,
+    "u_tau_ms": 1.220727316809579,
+    "first_cell_centre_y_plus": 1.0
+  },
+  "config": {
+    "file": "case.cfg",
+    "sha256": "9b2585d195f70eeb2904a46f1b7cc9d8049e41b9c92c613c2962b1bb83431aa2",
+    "max_iterations": 30,
+    "cfl": 10.0
+  },
+  "execution": {
+    "return_code": 0,
+    "runtime_seconds": 15.527255296707153,
+    "su2b_validation_valid": true
+  },
+  "artifacts": {
+    "history": "history.csv",
+    "surface": "surface_flow.vtu",
+    "stdout": "solver_stdout.log",
+    "stderr": "solver_stderr.log"
+  }
+}

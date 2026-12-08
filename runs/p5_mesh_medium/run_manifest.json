@@ -1,0 +1,69 @@
+{
+  "case": "p5_mesh_medium",
+  "su2_executable": "C:\\AeroForge\\SU2\\bin\\SU2_CFD.exe",
+  "su2_version": "SU2 v8.6.0 \"Harrier\"",
+  "conditions": {
+    "chord_m": 1.0,
+    "velocity_ms": 30.0,
+    "density_kgm3": 1.225,
+    "viscosity_Pas": 1.7894e-05,
+    "temperature_K": 288.15,
+    "alpha_deg": 2.0,
+    "reynolds": 2053761.0372191798,
+    "mach": 0.08815827781303255,
+    "q_inf_Pa": 551.25
+  },
+  "mesh": {
+    "file": "mesh.su2b",
+    "sha256": "bffd728a18d23a4319b01b139939bb449c2ab8c747e035c6c759d5d21676d74d",
+    "stats": {
+      "n_nodes": 103811,
+      "n_volume_elements": 200343,
+      "n_triangles": 193983,
+      "n_quads": 6360,
+      "boundary_edge_counts": {
+        "airfoil_wall": 318,
+        "inlet": 76,
+        "outlet": 79,
+        "farfield_upper": 223,
+        "farfield_lower": 223
+      },
+      "quality": {
+        "triangle_radius_ratio_min": 0.20081523643953111,
+        "triangle_radius_ratio_mean": 0.9908788115422074,
+        "quad_max_angle_dev_min": 0.0019472766410757458,
+        "quad_max_angle_dev_mean": 0.6314313593427708,
+        "quad_max_angle_dev_max": 83.93389889276224,
+        "n_negative_area_elements": 0,
+        "n_sliver_elements": 94
+      }
+    }
+  },
+  "boundary_layer": {
+    "first_layer_height_m": 2.3932202937757484e-05,
+    "n_layers": 20,
+    "growth_rate": 1.2947551992048876,
+    "total_thickness_m": 0.014151086381218952,
+    "y_plus_target": 1.0,
+    "cf_flat_plate": 0.0033115004044558093,
+    "u_tau_ms": 1.220727316809579,
+    "first_cell_centre_y_plus": 1.0
+  },
+  "config": {
+    "file": "case.cfg",
+    "sha256": "0756cc295af66cfb735d1aa08a69cd0f86c43a0e13fe18c968d36325fb0478af",
+    "max_iterations": 500,
+    "cfl": 1.0
+  },
+  "execution": {
+    "return_code": 0,
+    "runtime_seconds": 498.6899254322052,
+    "su2b_validation_valid": true
+  },
+  "artifacts": {
+    "history": "history.csv",
+    "surface": "surface_flow.vtu",
+    "stdout": "solver_stdout.log",
+    "stderr": "solver_stderr.log"
+  }
+}

@@ -1,0 +1,74 @@
+============================================================
+AeroForge Mesh Quality Report
+============================================================
+
+Chord: 1.0000 m
+Angle of Attack: 0.00°
+Boundary-Layer Thickness: 0.0100 m
+Boundary-Layer Layers: 5
+
+Quality Metrics
+----------------------------------------
+  Minsicn:
+    Min: 0.6434
+    Mean: 0.9149
+    Max: 0.9933
+    Median: 0.9508
+    P5: 0.7423
+    P95: 0.9885
+    Invalid: 0 / 73
+  Minsj:
+    Min: 0.5108
+    Mean: 0.8825
+    Max: 0.9975
+    Median: 0.9410
+    P5: 0.6621
+    P95: 0.9936
+    Invalid: 0 / 73
+  Gamma:
+    Min: 0.4764
+    Mean: 0.7987
+    Max: 0.9826
+    Median: 0.8182
+    P5: 0.5545
+    P95: 0.9715
+    Invalid: 0 / 73
+  Mindetjac:
+    Min: 1.8389
+    Mean: 4.6740
+    Max: 6.2642
+    Median: 5.1635
+    P5: 2.5229
+    P95: 5.7961
+    Invalid: 0 / 73
+  Angleshape:
+    Min: 0.0826
+    Mean: 0.9821
+    Max: 1.0000
+    Median: 0.9988
+    P5: 0.9659
+    P95: 1.0000
+    Invalid: 0 / 73
+  Minedge:
+    Min: 2.7322
+    Mean: 4.1113
+    Max: 4.7621
+    Median: 4.3322
+    P5: 2.9939
+    P95: 4.6343
+    Invalid: 0 / 73
+  Maxedge:
+    Min: 3.7841
+    Mean: 5.2240
+    Max: 7.4934
+    Median: 5.1000
+    P5: 4.5842
+    P95: 6.5067
+    Invalid: 0 / 73
+
+Summary
+----------------------------------------
+  Unknown: 7/7
+Overall Assessment: Unknown
+
+============================================================
