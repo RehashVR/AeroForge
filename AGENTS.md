@@ -140,11 +140,11 @@ When working with AeroForge through the MCP server, follow these engineering pri
 
 ## Phase 6 Optimization Context
 
-The Phase 6 study `phase6_opt_20261205_113200` has completed 2 evaluations (baseline + one perturbation). Its final outcome is **pending independent verification**. Do not assume an optimized design exists until:
-1. All 6 evaluations complete
-2. Best feasible candidate identified
-3. High-fidelity verification on fine mesh (h=0.01, 800+ iterations)
-5. Drag improvement exceeds 3.6% GCI
+The Phase 6 study `phase6_opt_20261205_113200` has completed **6 evaluations** (baseline + 5 perturbations). Its final outcome is **pending independent verification**. Do not assume an optimized design exists until:
+1. All 6 evaluations complete ✅
+2. Best feasible candidate identified ✅ (Pert-4: CD = 0.008828)
+3. High-fidelity verification on fine mesh (h=0.01, 800+ iterations) ⏳
+4. Drag improvement exceeds 3.6% GCI ⏳ (Current best: 0.31% < 3.6%)
 
 ## When Uncertain
 

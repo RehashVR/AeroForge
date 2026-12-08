@@ -37,9 +37,9 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# Project specific
-.runs/
-.su2/
+# Project specific - CFD outputs (preserved in runs/, optimization_runs/)
+# Note: runs/ and optimization_runs/ are tracked for reproducibility
+# Only ignore temporary/scratch files in root
 *.trn
 *.log
 *.msh
@@ -59,65 +59,24 @@ Thumbs.db
 *.tiff
 *.tif
 *.bdf
-*.msh
 *.msh~
-*.su2b
 *.su2b~
-
-# Test artifacts
-tests/__pycache__/
-*.trn
-*.log
-*.msh
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Environment
-.env
-.env.local
-.env.*.local
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
 
 # Build artifacts
 build/
 dist/
 *.egg-info/
 
-# Virtual environments
-.venv/
-venv/
-ENV/
+# Environment
+.env
+.env.local
+.env.*.local
 
-# OS generated
-.DS_Store
-Thumbs.db
-
-# Gmsh
-*.msh
-
-# Fluent
-*.trn
-
-# SU2
-*.su2
-*.su2b
-*.vtu
-*.vtk
-*.dat
-
-# Python
-*.py[cod]
-*.pyo
-*.pyd
+# Testing
+.tox/
+.coverage
+.htmlcov/
+.pytest_cache/
 
 # Jupyter Notebook
 .ipynb_checkpoints
@@ -125,10 +84,6 @@ Thumbs.db
 # Visual Studio
 .vs/
 
-# Compiled Python files
-*.pyc
-*.pyo
-
 # Distribution / Packaging
 .Python
 build/
@@ -147,166 +102,22 @@ wheels/
 .installed.cfg
 *.egg
 
-# Testing
-.tox/
-.coverage
-.htmlcov/
-.pytest_cache/
-.coverage
-
-# Translations
-*.mo
-*.pot
-
-# Type stubs
-.pyi
+# Type stubs (keep .pyi files in package)
+# *.pyi
 
 # Cython
 *.so
 
-# Packing
-__pycache__/
+# Coverage
+.coverage
 
-# Distribution / Packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# Mypy / type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
 
-# Distribution / Packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# Ruff
+.ruff_cache/
 
-# Distribution / Packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Distribution / Packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Distribution / Packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Distribution / Packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Distribution / Packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Distribution / Packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# Ty
+.ty/

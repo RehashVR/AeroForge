@@ -1489,11 +1489,8 @@ def create_server(config: Optional[MCPServerConfig] = None) -> AeroForgeMCPServe
     return AeroForgeMCPServer(config)
 
 
-# -----------------------------------------------------------------------------
-# Main Entry Point
-# -----------------------------------------------------------------------------
-
-if __name__ == "__main__":
+def main() -> None:
+    """Main entry point for the AeroForge MCP server."""
     import argparse
     
     parser = argparse.ArgumentParser(description="AeroForge MCP Server")
@@ -1520,3 +1517,11 @@ if __name__ == "__main__":
     except Exception as e:
         logger.exception("Server error")
         sys.exit(1)
+
+
+# -----------------------------------------------------------------------------
+# Main Entry Point
+# -----------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    main()

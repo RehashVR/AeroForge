@@ -13,7 +13,7 @@ Available calculations:
 
 from aeroforge.core.units import ureg, Q, is_dimensionless
 from aeroforge.core.constants import GAMMA_AIR, R_DRY_AIR, get_gamma_air, get_r_dry_air
-from aeroforce.core.validation import (
+from aeroforge.core.validation import (
     validate_positive,
     validate_non_negative,
     validate_density,
@@ -24,7 +24,7 @@ from aeroforce.core.validation import (
     validate_mach_number,
     validate_reynolds_number,
 )
-from aeroforce.core.exceptions import (
+from aeroforge.core.exceptions import (
     AeroForgeError,
     InvalidInputError,
     DimensionError,
