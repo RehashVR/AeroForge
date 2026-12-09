@@ -25,7 +25,6 @@ from aeroforge.optimization.constraints import (
 )
 from aeroforge.optimization.optimizer import (
     Candidate,
-    CFDEvaluationResult,
     OptimizationConfig,
     OptimizationState,
     OptimizationEngine,

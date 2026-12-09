@@ -94,7 +94,7 @@ def generate_quality_report(
     for metrics in quality_data.values():
         if "error" in metrics:
             continue
-        s = metrics.get("status", "unknown")
+        s: str = str(metrics.get("status", "unknown"))
         status_counts[s] = status_counts.get(s, 0) + 1
 
     total = len([m for m in quality_data.values() if "error" not in m])
@@ -103,7 +103,7 @@ def generate_quality_report(
             lines.append(f"  {status.title()}: {count}/{total}")
 
         # Overall assessment
-        overall = max(status_counts, key=status_counts.get)
+        overall = max(status_counts, key=lambda k: status_counts[k])
         lines.append(f"Overall Assessment: {overall.title()}")
 
     lines.append("")

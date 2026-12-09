@@ -398,10 +398,10 @@ def _import_lednicer(
         # Create AirfoilGeometry
         geometry = AirfoilGeometry(
             name=airfoil_name,
-            x_lower=unique_x,
-            y_lower=lower_y_vals,
-            x_upper=unique_x,
-            y_upper=upper_y_vals,
+            x_lower=np.asarray(unique_x, dtype=float),
+            y_lower=np.asarray(lower_y_vals, dtype=float),
+            x_upper=np.asarray(unique_x, dtype=float),
+            y_upper=np.asarray(upper_y_vals, dtype=float),
             chord=chord_length,
             source="lednicer_import",
             method="lednicer_format_import",

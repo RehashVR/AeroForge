@@ -126,7 +126,7 @@ class TestMeshImport:
 
     def test_validate_not_2d(self):
         sess = MockSession()
-        type(sess).dimensionality = PropertyMock(return_value=3)
+        setattr(type(sess), 'dimensionality', PropertyMock(return_value=3))
         with pytest.raises(MeshValidationError):
             validate_mesh(sess)
 

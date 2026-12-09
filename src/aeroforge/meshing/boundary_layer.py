@@ -88,8 +88,8 @@ def compute_first_cell_centre_distance(
     target_y_plus: float,
     dynamic_viscosity: float,
     density: float,
-    friction_velocity: float = None,
-    wall_shear_stress: float = None,
+    friction_velocity: Optional[float] = None,
+    wall_shear_stress: Optional[float] = None,
 ) -> float:
     """Compute required first cell centre distance for target y+.
 
@@ -139,8 +139,8 @@ def compute_achieved_y_plus(
     measured_first_cell_centre_distance: float,
     dynamic_viscosity: float,
     density: float,
-    friction_velocity: float = None,
-    wall_shear_stress: float = None,
+    friction_velocity: Optional[float] = None,
+    wall_shear_stress: Optional[float] = None,
 ) -> float:
     """Compute achieved y+ from actual mesh geometry.
 

@@ -15,7 +15,7 @@ def export_csv(
     *,
     include_metadata: bool = True,
     filepath: Optional[str] = None,
-) -> str:
+) -> Optional[str]:
     """Export airfoil geometry to CSV format.
 
     Parameters

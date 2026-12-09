@@ -10,14 +10,15 @@ from __future__ import annotations
 import hashlib
 import json
 import time
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
 
 from aeroforge.geometry.models import AirfoilGeometry
+from aeroforge.optimization.evaluation import CFDEvaluationResult
 from aeroforge.optimization.parameterization import (
     HicksHenneParameterization,
     apply_design_variables,
@@ -56,50 +57,6 @@ class Candidate:
     def __post_init__(self):
         if isinstance(self.design_variables, list):
             self.design_variables = np.array(self.design_variables, dtype=float)
-
-
-@dataclass
-class CFDEvaluationResult:
-    """Result of a CFD evaluation for a candidate.
-
-    Attributes:
-        candidate_hash: Hash of the candidate geometry.
-        success: Whether CFD completed successfully.
-        converged: Whether CFD residuals met convergence criteria.
-        cl: Lift coefficient (None if failed/unconverged).
-        cd: Drag coefficient (None if failed/unconverged).
-        cm: Moment coefficient (None if failed/unconverged).
-        l_over_d: L/D ratio (None if failed/unconverged).
-        rms_residuals: Final residual values.
-        yplus_stats: Wall y+ statistics.
-        runtime_seconds: Wall time for CFD run.
-        mesh_hash: Hash of the SU2B mesh file.
-        config_hash: Hash of the SU2 config file.
-        error_message: Error description if failed.
-        evaluation_time: Unix timestamp of evaluation.
-    """
-    candidate_hash: str
-    success: bool = False
-    converged: bool = False
-    cl: Optional[float] = None
-    cd: Optional[float] = None
-    cm: Optional[float] = None
-    l_over_d: Optional[float] = None
-    rms_residuals: Optional[Dict[str, float]] = None
-    yplus_stats: Optional[Dict[str, float]] = None
-    runtime_seconds: float = 0.0
-    mesh_hash: Optional[str] = None
-    config_hash: Optional[str] = None
-    error_message: Optional[str] = None
-    evaluation_time: float = field(default_factory=time.time)
-
-    def to_dict(self) -> Dict[str, Any]:
-        d = asdict(self)
-        if self.rms_residuals is not None:
-            d['rms_residuals'] = dict(self.rms_residuals)
-        if self.yplus_stats is not None:
-            d['yplus_stats'] = dict(self.yplus_stats)
-        return d
 
 
 @dataclass
@@ -230,8 +187,9 @@ class OptimizationState:
         ]
         state.cfd_results = [
             CFDEvaluationResult(
-                candidate_hash=r["candidate_hash"],
-                success=r["success"],
+                geometry_hash=r.get("candidate_hash", r.get("geometry_hash", "")),
+                candidate_id=r.get("candidate_id", "unknown"),
+                cfd_completed=r.get("success", False),
                 converged=r["converged"],
                 cl=r["cl"],
                 cd=r["cd"],
@@ -319,10 +277,19 @@ class OptimizationEngine:
 
         try:
             # 1. Validate geometry
+            if candidate.geometry is None:
+                return CFDEvaluationResult(
+                    geometry_hash=candidate_hash or "unknown",
+                    candidate_id="unknown",
+                    success=False,
+                    error_message="Candidate geometry is None",
+                    runtime_seconds=time.time() - start_time,
+                )
             geo_result = validate_geometry(candidate.geometry, self.config.constraints)
             if not geo_result.is_valid:
                 return CFDEvaluationResult(
-                    candidate_hash=candidate_hash,
+                    geometry_hash=candidate_hash or "unknown",
+                    candidate_id="unknown",
                     success=False,
                     error_message=f"Geometry validation failed: {'; '.join(geo_result.errors)}",
                     runtime_seconds=time.time() - start_time,
@@ -332,8 +299,8 @@ class OptimizationEngine:
             from aeroforge.cfd.su2.case_run import (
                 run_case,
                 FlowConditions,
-                design_inflation,
             )
+            from aeroforge.meshing.rans_profile import design_inflation
 
             cond = FlowConditions(alpha_deg=2.0)
             layer = design_inflation(cond, y_plus_target=1.0, n_layers=20)
@@ -363,7 +330,7 @@ class OptimizationEngine:
             # 3. Extract results
             cf = self._extract_cfd_results(result)
             cf.runtime_seconds = time.time() - start_time
-            cf.candidate_hash = candidate_hash
+            cf.geometry_hash = candidate_hash
 
             if result.mesh_path and result.mesh_path.exists():
                 cf.mesh_hash = self._file_hash(result.mesh_path)
@@ -374,7 +341,8 @@ class OptimizationEngine:
 
         except Exception as e:
             return CFDEvaluationResult(
-                candidate_hash=candidate_hash,
+                geometry_hash=candidate_hash or "unknown",
+                candidate_id="unknown",
                 success=False,
                 error_message=f"CFD evaluation failed: {str(e)}",
                 runtime_seconds=time.time() - start_time,
@@ -386,14 +354,16 @@ class OptimizationEngine:
 
         if case_result.return_code != 0:
             return CFDEvaluationResult(
-                candidate_hash="",
+                geometry_hash="",
+                candidate_id="unknown",
                 success=False,
                 error_message=f"SU2 exited with code {case_result.return_code}",
             )
 
         if not case_result.history_path or not case_result.history_path.exists():
             return CFDEvaluationResult(
-                candidate_hash="",
+                geometry_hash="",
+                candidate_id="unknown",
                 success=False,
                 error_message="No history.csv produced",
             )
@@ -423,7 +393,8 @@ class OptimizationEngine:
                 pass
 
         return CFDEvaluationResult(
-            candidate_hash="",
+            geometry_hash="",
+            candidate_id="unknown",
             success=True,
             converged=converged,
             cl=cl,
@@ -530,12 +501,17 @@ class OptimizationEngine:
                   f"DV={candidate.design_variables}")
 
             # Validate geometry before CFD
+            if candidate.geometry is None:
+                print("  Geometry is None")
+                self._record_failed_candidate(candidate, ["Geometry is None"])
+                continue
             geo_result = validate_geometry(candidate.geometry, self.config.constraints)
             if not geo_result.is_valid:
                 print(f"  Geometry invalid: {geo_result.errors}")
                 # Record as failed evaluation
                 self._record_failed_candidate(candidate, geo_result.errors)
                 continue
+            geo_result = validate_geometry(candidate.geometry, self.config.constraints)
 
             # Evaluate
             self._evaluate_and_record(candidate)
@@ -557,7 +533,7 @@ class OptimizationEngine:
         self.state.total_evaluations += 1
 
         # Update best feasible
-        if cf_result.success and cf_result.converged:
+        if cf_result.success and cf_result.converged and cf_result.cl is not None and cf_result.cd is not None:
             # Check CL constraint
             cl_min = self.config.baseline_cl * (1 - self.config.cl_tolerance)
             cl_max = self.config.baseline_cl * (1 + self.config.cl_tolerance)
@@ -577,7 +553,8 @@ class OptimizationEngine:
     def _record_failed_candidate(self, candidate: Candidate, errors: List[str]) -> None:
         """Record a geometrically invalid candidate as a failed evaluation."""
         cf_result = CFDEvaluationResult(
-            candidate_hash=candidate.geometry_hash,
+            geometry_hash=candidate.geometry_hash or "unknown",
+            candidate_id="unknown",
             success=False,
             error_message=f"Geometry validation: {'; '.join(errors)}",
         )

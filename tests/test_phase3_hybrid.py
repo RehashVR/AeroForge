@@ -48,13 +48,13 @@ def hybrid_mesh():
         )
         result = generate_hybrid_domain(airfoil, config, bl_config)
         airfoil_curve_tags = (
-            result.airfoil_upper_curve_tags + result.airfoil_lower_curve_tags
+            result.airfoil_upper_curve_tags + result.airfoil_lower_curve_tags  # type: ignore[attr-defined]
         )
         add_boundary_layer_field(
             airfoil_curve_tags,
             bl_config,
             airfoil.chord_m,
-            bl_surface_entity_tag=result.bl_surface_entity_tag,
+            bl_surface_entity_tag=result.bl_surface_entity_tag,  # type: ignore[attr-defined]
         )
         generate_mesh(dim=2, verbose=False)
         yield {
@@ -128,7 +128,8 @@ def test_bl_rows_identified(hybrid_mesh):
     assert len(rows) >= 1, "At least one BL row must be identified"
     # Layer 1 should be closest to wall
     assert rows[0]["layer"] == 1
-    assert rows[0]["element_count"] > 0
+    ec = rows[0]["element_count"]
+    assert isinstance(ec, (int, float)) and ec > 0
 
 
 def test_first_cell_centre_measurement(hybrid_mesh):

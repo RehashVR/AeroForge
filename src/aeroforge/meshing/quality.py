@@ -10,7 +10,7 @@ mesh has been generated via :func:`~backend_gmsh.generate_mesh`.
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
@@ -482,7 +482,7 @@ def assess_quality(
     config: MeshConfiguration,
     metrics: Optional[List[str]] = None,
     entity_tag: Optional[int] = None,
-) -> Dict[str, Dict[str, float]]:
+) -> Dict[str, Dict[str, Any]]:
     """Produce a comprehensive quality assessment report.
 
     Runs the selected quality metrics on the current mesh and returns
@@ -526,7 +526,7 @@ def assess_quality(
         "orthogonality": compute_orthogonality,
     }
 
-    report: Dict[str, Dict[str, float]] = {}
+    report: Dict[str, Dict[str, Any]] = {}
 
     for metric in metrics:
         if metric not in metric_functions:
@@ -545,7 +545,7 @@ def assess_quality(
 def assess_quality_by_type(
     config: MeshConfiguration,
     metrics: Optional[List[str]] = None,
-) -> Dict[str, Dict[str, Dict[str, float]]]:
+) -> Dict[str, Dict[str, Dict[str, Any]]]:
     """Run quality assessment separately for triangles and quadrilaterals.
 
     Parameters
@@ -571,7 +571,7 @@ def assess_quality_by_type(
         ELEMENT_TYPE_QUADRILATERAL: "quads",
     }
 
-    result: Dict[str, Dict[str, Dict[str, float]]] = {
+    result: Dict[str, Dict[str, Dict[str, Any]]] = {
         "triangles": {},
         "quads": {},
         "combined": {},

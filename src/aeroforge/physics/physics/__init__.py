@@ -11,6 +11,10 @@ Available calculations:
 - Sutherland's law for dynamic viscosity
 """
 
+from __future__ import annotations
+
+from typing import Any, Annotated
+
 from aeroforge.core.units import ureg, Q, is_dimensionless
 from aeroforge.core.constants import GAMMA_AIR, R_DRY_AIR, get_gamma_air, get_r_dry_air
 from aeroforge.core.validation import (
@@ -31,8 +35,14 @@ from aeroforge.core.exceptions import (
     DimensionError,
 )
 
+# Type alias for pint.Quantity that ty can handle.
+# pint.Quantity is a generic class (Quantity[D]) and cannot be used
+# directly as a type annotation. Annotated[Any, "pint.Quantity"]
+# preserves the semantic meaning while satisfying ty.
+Quantity = Annotated[Any, "pint.Quantity"]
 
-def dynamic_pressure(rho: "Q", V: "Q") -> "Q":
+
+def dynamic_pressure(rho: Quantity, V: Quantity) -> Quantity:
     """Compute dynamic pressure.
 
     q = 0.5 * rho * V**2
@@ -82,11 +92,11 @@ def dynamic_pressure(rho: "Q", V: "Q") -> "Q":
 
 
 def reynolds_number(
-    rho: "Q",
-    V: "Q",
-    L: "Q",
-    mu: "Q",
-) -> "Q":
+    rho: Quantity,
+    V: Quantity,
+    L: Quantity,
+    mu: Quantity,
+) -> Quantity:
     """Compute Reynolds number.
 
     Re = rho * V * L / mu
@@ -157,23 +167,23 @@ def reynolds_number(
 
 
 def speed_of_sound(
-    gamma: "Q" or float,
-    R: "Q" or float,
-    T: "Q" or float,
-) -> "Q":
+    gamma: Quantity,
+    R: Quantity,
+    T: Quantity,
+) -> Quantity:
     """Compute speed of sound in an ideal gas.
 
     a = sqrt(gamma * R * T)
 
     Parameters
     ----------
-    gamma : float or pint.Quantity
+    gamma : pint.Quantity or float
         Specific heat ratio Cp/Cv (dimensionless). If float, assumed
         without units. If pint.Quantity, should be dimensionless.
-    R : float or pint.Quantity
+    R : pint.Quantity or float
         Specific gas constant. If float, assumed in J/(kg·K).
         If pint.Quantity, should have dimension of length**2/(time²·temperature).
-    T : float or pint.Quantity
+    T : pint.Quantity or float
         Absolute temperature. If float, assumed in Kelvin.
         If pint.Quantity, should have dimension of temperature.
 
@@ -245,7 +255,7 @@ def speed_of_sound(
         return Q(a, "m/s")
 
 
-def mach_number(V: "Q", a: "Q") -> "Q":
+def mach_number(V: Quantity, a: Quantity) -> Quantity:
     """Compute Mach number.
 
     M = V / a
@@ -301,18 +311,18 @@ def mach_number(V: "Q", a: "Q") -> "Q":
 
 
 def sutherland_viscosity(
-    T: "Q" or float,
+    T: Quantity,
     T_ref: float = 273.15,
     mu_ref: float = 1.716e-5,
     S: float = 110.4,
-) -> "Q":
+) -> Quantity:
     """Compute dynamic viscosity using Sutherland's law.
 
     mu(T) = mu_ref * (T/T_ref)^(3/2) * (T_ref + S) / (T + S)
 
     Parameters
     ----------
-    T : float or pint.Quantity
+    T : pint.Quantity
         Temperature. If float, assumed in Kelvin.
         If pint.Quantity, should have dimension of temperature.
     T_ref : float, default 273.15

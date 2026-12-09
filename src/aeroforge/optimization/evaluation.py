@@ -8,7 +8,7 @@ post-processing).
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -73,6 +73,7 @@ class CFDEvaluationResult:
     geometry_valid: bool = False
     mesh_valid: bool = False
     cfd_completed: bool = False
+    success: bool = False
     converged: bool = False
 
     # Aerodynamic coefficients
@@ -87,6 +88,7 @@ class CFDEvaluationResult:
     final_rms_u: Optional[float] = None
     cl_history: Optional[List[float]] = None
     cd_history: Optional[List[float]] = None
+    rms_residuals: Optional[Dict[str, float]] = None
 
     # Near-wall
     yplus_stats: Optional[Dict[str, float]] = None
@@ -95,6 +97,7 @@ class CFDEvaluationResult:
     runtime_seconds: float = 0.0
     mesh_generation_seconds: float = 0.0
     cfd_solver_seconds: float = 0.0
+    evaluation_time: float = field(default_factory=time.time)
 
     # Artifact paths
     case_dir: Optional[Path] = None
@@ -108,11 +111,24 @@ class CFDEvaluationResult:
 
     # Error tracking
     error_message: Optional[str] = None
-    warnings: List[str] = None
+    warnings: Optional[List[str]] = None
 
     def __post_init__(self):
         if self.warnings is None:
             self.warnings = []
+
+    @property
+    def candidate_hash(self) -> str:
+        """Alias for geometry_hash for optimizer compatibility."""
+        return self.geometry_hash
+
+    def to_dict(self) -> Dict[str, Any]:
+        d = asdict(self)
+        if self.rms_residuals is not None:
+            d['rms_residuals'] = dict(self.rms_residuals)
+        if self.yplus_stats is not None:
+            d['yplus_stats'] = dict(self.yplus_stats)
+        return d
 
     def is_feasible(self) -> bool:
         """Check if evaluation produced a valid, converged result."""
@@ -161,6 +177,7 @@ def evaluate_candidate(
         if constraints is not None:
             geo_validation = validate_geometry(candidate_geometry, constraints)
             result.geometry_valid = geo_validation.is_valid
+            assert result.warnings is not None
             result.warnings.extend(geo_validation.warnings)
             if not result.geometry_valid:
                 result.error_message = f"Geometry invalid: {geo_validation.errors}"
@@ -249,6 +266,7 @@ def evaluate_candidate(
                 )
                 result.yplus_stats = surface.yplus_stats
             except Exception as e:
+                assert result.warnings is not None
                 result.warnings.append(f"y+ extraction failed: {e}")
 
         result.runtime_seconds = time.time() - start_time

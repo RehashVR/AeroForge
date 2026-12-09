@@ -294,9 +294,11 @@ class TestGridConvergence:
         fine, medium, coarse = 1.001, 1.004, 1.016
         r = richardson_gci(fine, medium, coarse, 2.0, "phi")
         assert r.monotonic
+        assert r.observed_order is not None
         assert abs(r.observed_order - 2.0) < 0.01
         # Richardson estimate for phi=1+h^2 with h_fine=0.001, r=2:
         # eps21=0.003, eps32=0.012, ratio=4, p=2, denom=3, phi_ext=1.001+0.003/3=1.002
+        assert r.richardson_estimate is not None
         assert abs(r.richardson_estimate - 1.002) < 1e-3
         assert r.gci_fine is not None and r.gci_fine >= 0
 
@@ -342,10 +344,16 @@ class TestErrorMetrics:
     def test_known_errors(self):
         m = error_metrics([1.0, 2.0, 3.0], [2.0, 2.0, 2.0])
         assert m["n"] == 3
-        assert abs(m["mean_abs_error"] - (1 + 0 + 1) / 3) < 1e-12
-        assert abs(m["rmse"] - math.sqrt(2 / 3)) < 1e-12
+        mae = m["mean_abs_error"]
+        assert mae is not None
+        assert abs(mae - (1 + 0 + 1) / 3) < 1e-12
+        rmse = m["rmse"]
+        assert rmse is not None
+        assert abs(rmse - math.sqrt(2 / 3)) < 1e-12
         assert m["max_abs_error"] == 1.0
-        assert abs(m["bias"] - 0.0) < 1e-12
+        bias = m["bias"]
+        assert bias is not None
+        assert abs(bias - 0.0) < 1e-12
 
     def test_interpolation_pairing(self):
         cfd_x = [0, 0.5, 1.0]

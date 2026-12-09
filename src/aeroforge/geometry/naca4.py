@@ -20,7 +20,7 @@ def naca4_to_m_p(naca_designation: str) -> Tuple[float, float]:
     return m, p
 
 
-def naca4_thickness_distribution(x: float, t: float) -> float:
+def naca4_thickness_distribution(x: np.ndarray, t: float) -> np.ndarray:
     """Compute NACA 4-digit thickness distribution."""
     thickness = 5.0 * t * (
         0.2969 * np.sqrt(x)
@@ -32,11 +32,11 @@ def naca4_thickness_distribution(x: float, t: float) -> float:
     return thickness
 
 
-def naca4_camber_line(x: float, m: float, p: float) -> float:
+def naca4_camber_line(x: np.ndarray, m: float, p: float) -> np.ndarray:
     """Compute NACA 4-digit mean camber line ordinate."""
     if m == 0.0:
         # Symmetric airfoil: zero camber
-        y_c = 0.0
+        y_c = np.zeros_like(x)
     elif p <= 0.5:
         y_c = (m / p**2) * (2.0 * p * x - x**2)
     else:

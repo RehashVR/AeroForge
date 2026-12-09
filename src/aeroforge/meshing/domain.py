@@ -55,7 +55,7 @@ def _synchronize():
 def generate_domain(
     airfoil,
     config: DomainConfiguration,
-) -> dict:
+) -> SimpleNamespace:
     """Generate a 2D computational domain around an airfoil.
 
     Creates a rectangular farfield domain with the airfoil as an internal
@@ -283,7 +283,7 @@ def generate_hybrid_domain(
     airfoil,
     config: DomainConfiguration,
     bl_config: BoundaryLayerConfiguration,
-) -> dict:
+) -> SimpleNamespace:
     """Generate a split computational domain with a boundary-layer region
     and an outer triangular region.
 

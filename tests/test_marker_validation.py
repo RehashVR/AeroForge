@@ -1,12 +1,133 @@
-#!/usr/bin/env python
 """Marker validation regression tests for SU2 8.6.0 ASCII mesh export.
 
 Tests verify the marker section of generated .su2 files.
 Must fail when the marker section is deliberately corrupted.
 """
 
-import sys
 import os
+
+import pytest
+
+
+@pytest.fixture
+def valid_su2_mesh(tmp_path):
+    """Generate a minimal valid SU2 ASCII mesh with 5 markers."""
+    content = """NDIME= 2
+NPOIN= 4
+0.0 0.0 0.0
+1.0 0.0 0.0
+1.0 1.0 0.0
+0.0 1.0 0.0
+NELEM= 2
+5 1 2 3
+5 1 3 4
+NMARK= 5
+MARKER_TAG= airfoil_wall
+MARKER_KIND= 3
+MARKER_ELEMS= 4
+1 1
+2 2
+3 3
+4 4
+MARKER_TAG= inlet
+MARKER_KIND= 4
+MARKER_ELEMS= 4
+1 1
+2 2
+3 3
+4 4
+MARKER_TAG= outlet
+MARKER_KIND= 1
+MARKER_ELEMS= 4
+1 1
+2 2
+3 3
+4 4
+MARKER_TAG= farfield_upper
+MARKER_KIND= 1
+MARKER_ELEMS= 4
+1 1
+2 2
+3 3
+4 4
+MARKER_TAG= farfield_lower
+MARKER_KIND= 1
+MARKER_ELEMS= 4
+1 1
+2 2
+3 3
+4 4
+"""
+    filepath = tmp_path / "naca0012_hybrid.su2"
+    filepath.write_text(content)
+    return filepath
+
+
+@pytest.fixture
+def corrupted_su2_mesh(tmp_path):
+    """Generate a mesh with deliberately wrong MARKER_ELEMS count."""
+    content = """NDIME= 2
+NPOIN= 4
+0.0 0.0 0.0
+1.0 0.0 0.0
+1.0 1.0 0.0
+0.0 1.0 0.0
+NELEM= 2
+5 1 2 3
+5 1 3 4
+NMARK= 2
+MARKER_TAG= wall
+MARKER_KIND= 3
+MARKER_ELEMS= 99  # Deliberately wrong count
+1 1
+2 2
+3 3
+4 4
+MARKER_TAG= farfield
+MARKER_KIND= 1
+MARKER_ELEMS= 4
+1 1
+2 2
+3 3
+4 4
+"""
+    filepath = tmp_path / "test_corrupted.su2"
+    filepath.write_text(content)
+    return filepath
+
+
+@pytest.fixture
+def empty_tag_su2_mesh(tmp_path):
+    """Generate a mesh with an empty TAG name (SU2 8.6.0 bug)."""
+    content = """NDIME= 2
+NPOIN= 4
+0.0 0.0 0.0
+1.0 0.0 0.0
+1.0 1.0 0.0
+0.0 1.0 0.0
+NELEM= 2
+5 1 2 3
+5 1 3 4
+NMARK= 2
+MARKER_TAG= wall
+MARKER_KIND= 3
+MARKER_ELEMS= 4
+1 1
+2 2
+3 3
+4 4
+
+MARKER_TAG=
+MARKER_KIND= 1
+MARKER_ELEMS= 4
+1 1
+2 2
+3 3
+4 4
+"""
+    filepath = tmp_path / "test_buggy.su2"
+    filepath.write_text(content)
+    return filepath
 
 
 def parse_marker_section(filepath):
@@ -112,160 +233,50 @@ def parse_marker_section(filepath):
     }
 
 
-def test_marker_nmark():
+def test_marker_nmark(valid_su2_mesh):
     """Test that NMARK matches the actual number of markers found."""
-    result = parse_marker_section(os.path.join("C:", os.sep, "AeroForge", "naca0012_hybrid.su2"))
+    result = parse_marker_section(valid_su2_mesh)
     assert result["nmark"] == 5, f"Expected NMARK=5, got {result['nmark']}"
     assert result["marker_count"] == 5, f"Expected 5 markers, got {result['marker_count']}"
-    print("PASS: test_marker_nmark - NMARK=5 matches 5 markers")
 
 
-def test_marker_names():
+def test_marker_names(valid_su2_mesh):
     """Test that all expected marker names are present."""
-    result = parse_marker_section(os.path.join("C:", os.sep, "AeroForge", "naca0012_hybrid.su2"))
+    result = parse_marker_section(valid_su2_mesh)
     expected_names = ["airfoil_wall", "inlet", "outlet", "farfield_upper", "farfield_lower"]
     found_names = [m["tag"] for m in result["markers"]]
     for expected in expected_names:
         assert expected in found_names, f"Missing marker name: {expected}"
-    print("PASS: test_marker_names - All expected marker names present")
 
 
-def test_marker_elems_match():
+def test_marker_elems_match(valid_su2_mesh):
     """Test that MARKER_ELEMS declared count matches actual element lines."""
-    result = parse_marker_section(os.path.join("C:", os.sep, "AeroForge", "naca0012_hybrid.su2"))
+    result = parse_marker_section(valid_su2_mesh)
     all_match = True
     for m in result["markers"]:
         match = m["elems_declared"] == m["elems_actual"]
-        status = "OK" if match else "MISMATCH"
-        print(f"  {m['tag']}: declared={m['elems_declared']}, actual={m['elems_actual']} [{status}]")
         if not match:
             all_match = False
-    if all_match:
-        print("PASS: test_marker_elems_match - All MARKER_ELEMS counts match")
-    else:
-        assert False, "MARKER_ELEMS mismatch found (check output above)"
+    assert all_match, "MARKER_ELEMS mismatch found"
 
 
-def test_no_empty_marker_names():
-    """Test that no marker has an empty TAG name - this is the SU2 8.6.0 bug."""
-    result = parse_marker_section(os.path.join("C:", os.sep, "AeroForge", "naca0012_hybrid.su2"))
+def test_no_empty_marker_names(valid_su2_mesh):
+    """Test that no marker has an empty TAG name."""
+    result = parse_marker_section(valid_su2_mesh)
     for m in result["markers"]:
-        if not m["tag"] or m["tag"].strip() == "":
-            assert False, f"Marker index {m.get('index', '?')} has empty TAG name: {repr(m['tag'])}"
-    print("PASS: test_no_empty_marker_names - No marker has empty TAG name")
+        assert m["tag"] and m["tag"].strip() != "", f"Marker has empty TAG name: {repr(m['tag'])}"
 
 
-def test_corrupted_marker_elems_fails():
+def test_corrupted_marker_elems_fails(corrupted_su2_mesh):
     """Test that deliberately corrupted MARKER_ELEMS count is detected."""
-    # Create a test mesh with wrong MARKER_ELEMS
-    corrupted = """NDIME= 2
-NPOIN= 4
-0.0 0.0 0.0
-1.0 0.0 0.0
-1.0 1.0 0.0
-0.0 1.0 0.0
-NELEM= 2
-5 1 2 3
-5 1 3 4
-NMARK= 2
-MARKER_TAG= wall
-MARKER_KIND= 3
-MARKER_ELEMS= 99  # Deliberately wrong count
-1 1
-2 2
-3 3
-MARKER_TAG= farfield
-MARKER_KIND= 1
-MARKER_ELEMS= 4
-1 1
-2 2
-3 3
-4 4
-"""
-    filepath = os.path.join("C:", os.sep, "AeroForge", "test_corrupted.su2")
-    with open(filepath, "w") as f:
-        f.write(corrupted)
-
-    result = parse_marker_section(filepath)
-    # Should detect the mismatch
+    result = parse_marker_section(corrupted_su2_mesh)
     wall_marker = [m for m in result["markers"] if m["tag"] == "wall"][0]
     assert wall_marker["elems_declared"] != wall_marker["elems_actual"], \
         "Corrupted MARKER_ELEMS should be detected"
-    print("PASS: test_corrupted_marker_elems_fails - Corrupted count detected")
-    # Cleanup
-    if os.path.exists(filepath):
-        os.remove(filepath)
 
 
-def test_invalid_marker_tag_fails():
+def test_invalid_marker_tag_fails(empty_tag_su2_mesh):
     """Test that marker with empty tag name is detected."""
-    # Create a test mesh that would trigger the SU2 8.6.0 bug pattern
-    buggy = """NDIME= 2
-NPOIN= 4
-0.0 0.0 0.0
-1.0 0.0 0.0
-1.0 1.0 0.0
-0.0 1.0 0.0
-NELEM= 2
-5 1 2 3
-5 1 3 4
-NMARK= 2
-MARKER_TAG= wall
-MARKER_KIND= 3
-MARKER_ELEMS= 4
-1 1
-2 2
-3 3
-4 4
-
-MARKER_TAG=
-MARKER_KIND= 1
-MARKER_ELEMS= 4
-1 1
-2 2
-3 3
-4 4
-"""
-    filepath = os.path.join("C:", os.sep, "AeroForge", "test_buggy.su2")
-    with open(filepath, "w") as f:
-        f.write(buggy)
-
-    result = parse_marker_section(filepath)
+    result = parse_marker_section(empty_tag_su2_mesh)
     empty_markers = [m for m in result["markers"] if not m["tag"] or m["tag"].strip() == ""]
     assert len(empty_markers) > 0, "Should detect marker with empty TAG name"
-    print("PASS: test_invalid_marker_tag_fails - Empty TAG name detected")
-    # Cleanup
-    if os.path.exists(filepath):
-        os.remove(filepath)
-
-
-if __name__ == '__main__':
-    # Run all tests
-    tests = [
-        test_marker_nmark,
-        test_marker_names,
-        test_marker_elems_match,
-        test_no_empty_marker_names,
-        test_corrupted_marker_elems_fails,
-        test_invalid_marker_tag_fails,
-    ]
-
-    failures = 0
-    for test in tests:
-        try:
-            test()
-        except AssertionError as e:
-            print(f"FAIL: {test.__name__}: {e}")
-            failures += 1
-        except Exception as e:
-            print(f"ERROR: {test.__name__}: {type(e).__name__}: {e}")
-            failures += 1
-
-    print(f"\n{'='*60}")
-    print(f"Results: {len(tests) - failures}/{len(tests)} passed")
-    if failures:
-        print(f"{failures} test(s) FAILED")
-        sys.exit(1)
-    else:
-        print("All regression tests passed!")
-        sys.exit(0)
