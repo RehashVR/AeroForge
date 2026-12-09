@@ -45,7 +45,6 @@ from aeroforge.cfd.su2.export_s2b import export_mesh_to_su2b, validate_su2b_file
 from aeroforge.meshing.rans_profile import (
     FlowConditions,
     RANSLayerSpec,
-    design_inflation,
 )
 
 
