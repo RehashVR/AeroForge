@@ -20,10 +20,8 @@ import gmsh
 import numpy as np
 
 from aeroforge.meshing.config import (
-    MeshConfiguration,
     BoundaryLayerConfiguration,
 )
-from aeroforge.core.units import Q, ureg
 
 
 def geometric_progression_total_thickness(
@@ -514,7 +512,7 @@ def measure_first_cell_centre_distance(
         distances.append(distance)
 
     distances_arr = np.array(distances, dtype=float)
-    centroids_arr = np.array(centroids, dtype=float)
+    _centroids_arr = np.array(centroids, dtype=float)
 
     # First-layer thickness: max distance among wall-adjacent elements
     # (distance from wall to the outermost centroid of the first layer)
@@ -579,7 +577,7 @@ def get_boundary_layer_rows(
 
     layers: List[Dict[str, object]] = []
     visited: Set[int] = set(layer_1_tags)
-    current_layer_tags = layer_1_tags
+    _current_layer_tags = layer_1_tags
     current_layer_nodes = layer_1_nodes
 
     wall_coords: Dict[int, np.ndarray] = {}
@@ -628,7 +626,7 @@ def get_boundary_layer_rows(
             "max_distance_from_wall": float(np.max(distances_arr)) if distances_arr.size > 0 else 0.0,
         })
 
-        current_layer_tags = layer_tags
+        _current_layer_tags = layer_tags
         current_layer_nodes = layer_nodes
 
     return layers

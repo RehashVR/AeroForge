@@ -52,11 +52,6 @@ from typing import Dict, List, Optional, Tuple, Any
 
 import numpy as np
 
-from aeroforge.cfd.su2.mesh_export import (
-    SU2_ELEMENT_TYPES,
-    SU2_MARKER_TYPES,
-    GMSH_ELEMENT_NAMES,
-)
 from aeroforge.cfd.su2.config import SU2MeshExportConfig
 
 
@@ -429,7 +424,7 @@ def validate_su2b_file(filepath: str) -> Dict[str, Any]:
             report['error'] = f'File too short for zone header at offset {offset}'
             return report
 
-        zone_id = struct.unpack('<i', data[offset:offset+4])[0]
+        _zone_id = struct.unpack('<i', data[offset:offset+4])[0]
         dim = struct.unpack('<i', data[offset+4:offset+8])[0]
         zone_elem_count = struct.unpack('<I', data[offset+8:offset+12])[0]
 
@@ -470,7 +465,7 @@ def validate_su2b_file(filepath: str) -> Dict[str, Any]:
             prev_offset = so
 
         if start_offsets and start_offsets[-1] > total_connectivity_size:
-            report['error'] = f'Last start offset exceeds total connectivity size'
+            report['error'] = 'Last start offset exceeds total connectivity size'
             return report
 
         # Parse connectivity array entries to verify record lengths
@@ -611,7 +606,7 @@ def validate_su2b_file(filepath: str) -> Dict[str, Any]:
                 return report
 
             # Verify each boundary record is exactly 3 entries
-            boundary_data = struct.unpack(f'<{total_boundary_size}I', data[offset:offset+expected_boundary_bytes])
+            _boundary_data = struct.unpack(f'<{total_boundary_size}I', data[offset:offset+expected_boundary_bytes])
             if total_boundary_size % 3 != 0:
                 report['error'] = (
                     f'Marker {m} boundary connectivity size {total_boundary_size} not divisible by 3'

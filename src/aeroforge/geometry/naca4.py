@@ -1,8 +1,7 @@
 """NACA 4-digit airfoil generator."""
 
 import numpy as np
-from typing import Optional, Tuple, Literal
-from aeroforge.core.units import Q, ureg
+from typing import Tuple, Literal
 
 
 def naca4_to_m_p(naca_designation: str) -> Tuple[float, float]:
@@ -12,8 +11,8 @@ def naca4_to_m_p(naca_designation: str) -> Tuple[float, float]:
     try:
         d1 = int(naca_designation[0])
         d2 = int(naca_designation[1])
-        d3 = int(naca_designation[2])
-        d4 = int(naca_designation[3])
+        _d3 = int(naca_designation[2])
+        _d4 = int(naca_designation[3])
     except ValueError:
         raise ValueError(f"NACA designation digits must be 0-9, got '{naca_designation}'")
     m = d1 / 100.0

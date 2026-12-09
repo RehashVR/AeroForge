@@ -151,7 +151,7 @@ def validate_mesh(session: Any) -> dict[str, Any]:
     # Coordinate range (verify chord)
     try:
         # Query domain bounds via TUI or field data
-        x_min = session.solve.monitors.report_definitions  # placeholder
+        _x_min = session.solve.monitors.report_definitions  # placeholder
         report["coordinate_check"] = "deferred"
     except Exception:
         report["coordinate_check"] = "unavailable"

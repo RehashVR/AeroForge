@@ -106,7 +106,7 @@ class MeshConfiguration(BaseModel):
     )
 
     @validator("farfield_height")
-    def farfield_height_must_be_larger_than_thickness(cls, v, values):
+    def farfield_height_must_be_larger_than_thickness(cls, v, values):  # noqa: N805
         """Ensure farfield height exceeds boundary-layer thickness."""
         thickness = values.data.get("boundary_layer_thickness", 0.01) if hasattr(values, "data") else 0.01
         if v <= thickness * 2:
@@ -116,7 +116,7 @@ class MeshConfiguration(BaseModel):
         return v
 
     @validator("farfield_length")
-    def farfield_length_must_be_positive(cls, v):
+    def farfield_length_must_be_positive(cls, v):  # noqa: N805
         """Ensure farfield length is positive."""
         if v <= 0:
             raise ValueError("farfield_length must be positive")
@@ -149,7 +149,7 @@ class BoundaryLayerConfiguration(MeshConfiguration):
     """
 
     @validator("boundary_layer_growth_rate")
-    def growth_rate_reasonable(cls, v):
+    def growth_rate_reasonable(cls, v):  # noqa: N805
         """Validate growth rate is in a reasonable range for prism layers."""
         if v < 1.05 or v > 1.4:
             raise ValueError("growth_rate should typically be between 1.05 and 1.4 for prism layers")

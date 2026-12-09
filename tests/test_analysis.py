@@ -48,9 +48,9 @@ def synthetic_history(tmp_path):
     """A synthetic SU2 history with residuals decaying 6 orders and
     force coefficients converging to steady values."""
     n = 250
-    rows = ["\"Time_Iter\",\"Outer_Iter\",\"Inner_Iter\",     \"rms[P]\"     ,"
-            "     \"rms[U]\"     ,     \"rms[V]\"     ,     \"rms[k]\"     ,"
-            "     \"rms[w]\"     ,\"CL\",\"CD\",\"CM\""]
+    rows = ['"Time_Iter","Outer_Iter","Inner_Iter",     "rms[P]"     ,'
+            '     "rms[U]"     ,     "rms[V]"     ,     "rms[k]"     ,'
+            '     "rms[w]"     ,"CL","CD","CM"']
     rng = np.random.default_rng(42)
     for i in range(n):
         decay = -1.0 - 6.0 * i / (n - 1)  # -1 down to -7 decades
@@ -70,7 +70,7 @@ def synthetic_history(tmp_path):
 def unstable_history(tmp_path):
     """A synthetic history whose force coefficients oscillate forever."""
     n = 250
-    rows = ["\"Time_Iter\",\"Outer_Iter\",\"Inner_Iter\",     \"rms[P]\"     ,\"CL\""]
+    rows = ['"Time_Iter","Outer_Iter","Inner_Iter",     "rms[P]"     ,"CL"']
     for i in range(n):
         decay = -1.0 - 5.0 * i / (n - 1)
         cl = 0.22 + 0.05 * math.sin(2.0 * i)   # sustained oscillation
@@ -124,10 +124,10 @@ class TestReferenceQuantities:
         assert dx > 0.99 and abs(dy - math.sin(math.radians(2))) < 1e-9
 
     def test_orthonormal_directions(self):
-        l = self.ref.lift_direction
-        d = self.ref.drag_direction
-        assert abs(l[0] * d[0] + l[1] * d[1]) < 1e-12
-        assert abs(math.hypot(*l) - 1.0) < 1e-12
+        lift_dir = self.ref.lift_direction
+        drag_dir = self.ref.drag_direction
+        assert abs(lift_dir[0] * drag_dir[0] + lift_dir[1] * drag_dir[1]) < 1e-12
+        assert abs(math.hypot(*lift_dir) - 1.0) < 1e-12
 
     def test_verify_all_match(self):
         checks = self.ref.verify()
@@ -164,14 +164,14 @@ class TestIndependentWallForce:
     def test_pressure_on_flat_plate(self):
         # Open concept: use a degenerate "closed" loop is invalid; instead
         # verify a single-edge contribution via a thin rectangle.
-        w, h = 1.0, 1e-6
+        _w, h = 1.0, 1e-6
         pts = np.array([[0, 0], [1, 0], [1, h], [0, h]], dtype=float)
         p = np.array([0.0, 0.0, 100.0, 100.0])  # pressure on top only
         fx, fy, mz = independent_wall_force(pts, p, np.zeros(4), 0.0)
         assert abs(fy + 100.0 * 1.0) < 1e-6  # downward reaction, N per unit span
 
     def test_shear_along_plate(self):
-        w, h = 1.0, 1e-6
+        _w, h = 1.0, 1e-6
         pts = np.array([[0, 0], [1, 0], [1, h], [0, h]], dtype=float)
         tau = np.array([10.0, 10.0, 0.0, 0.0])
         fx, fy, mz = independent_wall_force(pts, np.zeros(4), tau, 0.0)

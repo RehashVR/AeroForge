@@ -11,12 +11,9 @@ from __future__ import annotations
 
 import csv
 import json
-import math
-import os
 from typing import Any
 
 from aeroforge.cfd.config import CFDConfiguration
-from aeroforge.cfd.exceptions import ResultExtractionError
 from aeroforge.cfd.models import CFDResult
 
 
@@ -47,7 +44,6 @@ def extract_results(
     vel = op.freestream_velocity
     chord = config.chord
     ref_area = config.reference_area()
-    alpha_rad = math.radians(config.angle_of_attack)
 
     result = CFDResult()
     result.reference_velocity = vel

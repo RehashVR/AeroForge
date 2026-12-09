@@ -118,7 +118,7 @@ def _extract_volume_elements(
             if su2_type is None:
                 continue
 
-            n_nodes_per_elem = 3 if gmsh_type == 2 else 4
+            _n_nodes_per_elem = 3 if gmsh_type == 2 else 4
 
             # Get element connectivity for this type in this physical group
             elem_types_full, elem_tags_full, elem_nodes_full = gmsh.model.mesh.getElements(2, tag)

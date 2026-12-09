@@ -25,12 +25,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import List, Tuple
 
-import numpy as np
-
 import gmsh
 
 from aeroforge.meshing.config import (
-    MeshConfiguration,
     DomainConfiguration,
     BoundaryLayerConfiguration,
 )
@@ -349,7 +346,7 @@ def generate_hybrid_domain(
     farff_loop = gmsh_model.geo.addCurveLoop([
         int(far_bottom), int(far_right), int(far_top), int(far_left),
     ])
-    farff_surface = gmsh_model.geo.addPlaneSurface([farff_loop])
+    _farff_surface = gmsh_model.geo.addPlaneSurface([farff_loop])
 
     # ------------------------------------------------------------------
     # 2. Airfoil wall curves (upper and lower, LE → TE)

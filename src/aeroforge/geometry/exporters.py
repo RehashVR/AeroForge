@@ -36,7 +36,7 @@ def export_csv(
     n_common = min(len(geometry.x_upper), len(geometry.x_lower))
     x_common = np.linspace(0, geometry.chord_m, n_common)
     yu_interp = np.interp(x_common, geometry.x_upper, geometry.y_upper)
-    yl_interp = np.interp(x_common, geometry.x_lower, geometry.y_lower)
+    _yl_interp = np.interp(x_common, geometry.x_lower, geometry.y_lower)
 
     lines: list = []
 

@@ -9,7 +9,7 @@ and Cp plots use the conventional inverted vertical axis.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, Sequence, Tuple
 
 import matplotlib
 matplotlib.use("Agg")

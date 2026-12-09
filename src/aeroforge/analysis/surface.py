@@ -258,9 +258,7 @@ def extract_surface(filepath: str,
 
     labels = classify_surfaces(points)
 
-    (xu, xl, cp_u, cf_u, cf_l, yp_u, yp_l) = _split(points, cp, cf, yp, labels=labels)
-    x_upper = xu
-    x_lower = xl
+    (xu, xl, cp_u, cp_l, cf_u, cf_l, yp_u, yp_l) = _split(points, cp, cf, yp, labels=labels)
 
     p_u = p_l = None
     cp_rc_u = cp_rc_l = None

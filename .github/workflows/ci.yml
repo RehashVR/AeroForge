@@ -31,6 +31,7 @@ jobs:
     name: Test Suite
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.12", "3.13"]
     steps:
@@ -43,8 +44,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e .[dev]
           pip install pytest pytest-cov
-      - name: Install Gmsh
-        run: pip install gmsh>=4.15.2
+      - name: Install system Gmsh dependencies
+        run: |
+          # Ubuntu: libGLU required by Gmsh's Python bindings
+          sudo apt-get update -qq && sudo apt-get install -y -qq libglu1-mesa
+          pip install gmsh>=4.15.2
       - name: Verify Gmsh import
         run: python -c "import gmsh; print('Gmsh version:', gmsh.__version__)"
       - name: Run tests

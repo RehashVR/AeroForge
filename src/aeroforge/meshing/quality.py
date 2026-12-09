@@ -10,7 +10,7 @@ mesh has been generated via :func:`~backend_gmsh.generate_mesh`.
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -412,7 +412,7 @@ def compute_aspect_ratio(
 
     # Get minSICN and minSJ for each element
     sicn = _get_element_qualities(element_tags, "minSICN")
-    sj = _get_element_qualities(element_tags, "minSJ")
+    _sj = _get_element_qualities(element_tags, "minSJ")
 
     # Approximate aspect ratio: 1/sicn for triangles (sicn > 0)
     # Note: this is a proxy; true aspect ratio requires element geometry

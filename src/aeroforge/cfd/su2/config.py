@@ -302,6 +302,5 @@ class SU2RuntimeConfig(BaseModel):
 
 __all__ = [
     "SU2ExecutableConfig",
-    "SU2Config",
     "SU2MeshExportConfig",
 ]

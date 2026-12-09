@@ -65,52 +65,52 @@ def validate_density(rho: float) -> None:
     validate_positive(rho, "density")
 
 
-def validate_velocity(V: float) -> None:
+def validate_velocity(velocity: float) -> None:
     """Validate that velocity is non-negative.
 
     Parameters
     ----------
-    V : float
+    velocity : float
         Velocity in m/s.
 
     Raises
     ------
     InvalidInputError
-        If V < 0.
+        If velocity < 0.
     """
-    validate_non_negative(V, "velocity")
+    validate_non_negative(velocity, "velocity")
 
 
-def validate_temperature(T: float) -> None:
+def validate_temperature(temperature: float) -> None:
     """Validate that absolute temperature is positive.
 
     Parameters
     ----------
-    T : float
+    temperature : float
         Temperature in Kelvin.
 
     Raises
     ------
     InvalidInputError
-        If T <= 0.
+        If temperature <= 0.
     """
-    validate_positive(T, "temperature")
+    validate_positive(temperature, "temperature")
 
 
-def validate_characteristic_length(L: float) -> None:
+def validate_characteristic_length(length: float) -> None:
     """Validate that characteristic length is positive.
 
     Parameters
     ----------
-    L : float
+    length : float
         Length in meters.
 
     Raises
     ------
     InvalidInputError
-        If L <= 0.
+        If length <= 0.
     """
-    validate_positive(L, "characteristic_length")
+    validate_positive(length, "characteristic_length")
 
 
 def validate_dynamic_viscosity(mu: float) -> None:
@@ -155,33 +155,33 @@ def validate_specific_heat_ratio(gamma: float) -> None:
         )
 
 
-def validate_mach_number(M: float) -> None:
+def validate_mach_number(mach: float) -> None:
     """Validate that Mach number is non-negative.
 
     Parameters
     ----------
-    M : float
+    mach : float
         Mach number (dimensionless).
 
     Raises
     ------
     InvalidInputError
-        If M < 0.
+        If mach < 0.
     """
-    validate_non_negative(M, "mach_number")
+    validate_non_negative(mach, "mach_number")
 
 
-def validate_reynolds_number(Re: float) -> None:
+def validate_reynolds_number(reynolds: float) -> None:
     """Validate that Reynolds number is positive.
 
     Parameters
     ----------
-    Re : float
+    reynolds : float
         Reynolds number (dimensionless).
 
     Raises
     ------
     InvalidInputError
-        If Re <= 0.
+        If reynolds <= 0.
     """
-    validate_positive(Re, "reynolds_number")
+    validate_positive(reynolds, "reynolds_number")

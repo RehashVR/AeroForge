@@ -7,6 +7,8 @@ properties are never silently substituted.
 
 from __future__ import annotations
 
+from typing import Any
+
 from aeroforge.cfd.config import CFDConfiguration
 from aeroforge.cfd.exceptions import ConfigurationError
 

@@ -22,11 +22,10 @@ from __future__ import annotations
 
 import gmsh
 import numpy as np
-from typing import Dict, List, Optional, Tuple, Any, Literal
+from typing import Dict, List, Optional, Any, Literal
 
 from aeroforge.meshing.config import (
     MeshConfiguration,
-    DomainConfiguration,
     BoundaryLayerConfiguration,
 )
 
@@ -581,8 +580,8 @@ def add_refinement_fields(
     gmsh.model.mesh.field.setString(
         wake_field,
         "F",
-        f"wake_size + (outer_size - wake_size) * "
-        f"max(0, min(1, (x - chord) / (0.5 * chord)))",
+        "wake_size + (outer_size - wake_size) * "
+        "max(0, min(1, (x - chord) / (0.5 * chord)))",
     )
     # Note: MathEval doesn't have direct access to chord variable;
     # we substitute the value directly.

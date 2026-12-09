@@ -7,8 +7,7 @@ Provides the AirfoilGeometry class with chord, thickness, camber,
 and geometric property methods."""
 
 import numpy as np
-from typing import Optional, Dict, Any, Union, Literal
-from aeroforge.core.units import Q, ureg
+from typing import Optional, Dict, Any
 
 
 class AirfoilGeometry:

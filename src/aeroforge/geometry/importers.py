@@ -5,8 +5,7 @@ and returns AirfoilGeometry objects.
 """
 
 import numpy as np
-from typing import List, Optional, Dict, Any, Union, Literal
-from aeroforge.core.units import Q, ureg
+from typing import List, Literal, Optional
 from aeroforge.geometry.models import AirfoilGeometry
 
 
@@ -15,6 +14,30 @@ def naca4_coordinates(naca_designation: str, num_points: int = 160, chord: float
     """Generate NACA 4-digit airfoil coordinates."""
     from aeroforge.geometry.naca4 import naca4_coordinates as _naca4_coordinates
     return _naca4_coordinates(naca_designation, num_points, chord, spacing)
+
+
+def _detect_format(lines: List[str]) -> str:
+    """Detect airfoil file format from content lines.
+
+    Heuristic: Selig format starts with a name line followed by coordinate
+    pairs. Lednicer has specific header patterns. CSV has comma-separated
+    values. Defaults to 'generic'.
+    """
+    if not lines:
+        return 'generic'
+    first = lines[0].strip().lower()
+    # Selig: first line is a name (no numbers), second line starts with count
+    if len(lines) > 1:
+        try:
+            float(lines[1].strip().split()[0])
+            # Second line starts with a number → likely Selig
+            return 'selig'
+        except (ValueError, IndexError):
+            pass
+    # CSV: contains commas
+    if ',' in first:
+        return 'csv'
+    return 'generic'
 
 
 def load_airfoil(
@@ -140,8 +163,8 @@ def _import_selig(
         y_sorted = y_all[sort_idx]
 
         # Determine leading edge (minimum x) and trailing edge (maximum x)
-        le_idx = 0  # first point (leading edge)
-        te_idx = len(x_sorted) - 1  # last point (trailing edge)
+        _le_idx = 0  # first point (leading edge)
+        _te_idx = len(x_sorted) - 1  # last point (trailing edge)
 
         # Split into upper and lower based on y values at each x
         # For airfoils with camber, upper surface has higher y at given x
@@ -198,16 +221,16 @@ def _import_selig(
             lower_y = lower_y[sort_idx]
 
         # Chord calculation: distance from LE (min x) to TE (max x)
-        chord = float(unique_x[-1] - unique_x[0]) if len(unique_x) > 1 else 1.0
+        _chord = float(unique_x[-1] - unique_x[0]) if len(unique_x) > 1 else 1.0
 
         # REQUIRE chord_length if normalized coordinates
         if chord_length is None:
             # Check if coordinates appear normalized (x range ~1.0, y range ~0.2-0.3)
             # This is heuristic - better to require explicit chord_length
             # For now, assume dimensional if x range is reasonable (not ~1.0)
-            if abs(chord - 1.0) > 0.1 and chord > 1.0:
+            if abs(_chord - 1.0) > 0.1 and _chord > 1.0:
                 # x range looks like it could be dimensional ( > 1m )
-                chord_length = chord
+                chord_length = _chord
             else:
                 # Assume user needs to provide chord_length for normalized data
                 # Return None to indicate incomplete import
@@ -288,7 +311,7 @@ def _import_lednicer(
         # Collect all coordinate data
         all_x = []
         all_y = []
-        section = None  # 'upper', 'lower', or None
+        _section = None  # 'upper', 'lower', or None
 
         for line in lines[3:]:  # Skip header lines
             line = line.strip()
@@ -298,13 +321,13 @@ def _import_lednicer(
             # Check for section markers
             low_text = line.lower()
             if 'upper' in low_text and 'surface' in low_text:
-                section = 'upper'
+                _section = 'upper'
             elif 'lower' in low_text and 'surface' in low_text:
-                section = 'lower'
+                _section = 'lower'
             elif upper_count is not None and len(all_x) >= upper_count:
-                section = None  # Done with upper, switch to lower
+                _section = None  # Done with upper, switch to lower
             elif lower_count is not None and len(all_x) >= lower_count:
-                section = None  # Done with lower
+                _section = None  # Done with lower
 
             # Parse coordinate
             parts = line.split()
@@ -336,7 +359,7 @@ def _import_lednicer(
 
         # Split into upper and lower based on y sign convention
         # At each x, upper has higher y, lower has lower y
-        upper_y = np.maximum.reduceat(y_unique, np.searchsorted(unique_x, unique_x), axis=0)
+        _upper_y = np.maximum.reduceat(y_unique, np.searchsorted(unique_x, unique_x), axis=0)
         # This doesn't work perfectly; let's use a different approach
 
         # Simpler approach: use the convention that upper surface y > lower surface y
@@ -359,13 +382,13 @@ def _import_lednicer(
             return None
 
         # Chord: distance from leading edge (min x) to trailing edge (max x)
-        chord = float(unique_x[-1] - unique_x[0]) if len(unique_x) > 1 else 1.0
+        _chord = float(unique_x[-1] - unique_x[0]) if len(unique_x) > 1 else 1.0
 
         # REQUIRE chord_length if normalized coordinates
         if chord_length is None:
             # Heuristic: if x range is ~1.0, likely normalized
             # If x range is reasonable dimensional (e.g., > 0.1m), assume dimensional
-            if abs(chord - 1.0) > 0.1 and chord > 0.1:
+            if abs(_chord - 1.0) > 0.1 and _chord > 0.1:
                 # x range looks dimensional, use 1.0 as default chord if not provided
                 chord_length = 1.0
             else:
@@ -485,7 +508,7 @@ def _import_csv(
         y_unique = y_unique[sort_idx]
 
         # Chord: distance from LE to TE
-        chord = float(unique_x[-1] - unique_x[0]) if len(unique_x) > 1 else 1.0
+        _chord = float(unique_x[-1] - unique_x[0]) if len(unique_x) > 1 else 1.0
 
         # Create AirfoilGeometry
         geometry = AirfoilGeometry(
@@ -574,14 +597,14 @@ def _import_generic(
         y_unique = y_unique[sort_idx]
 
         # Chord: distance from LE to TE
-        chord = float(unique_x[-1] - unique_x[0]) if len(unique_x) > 1 else 1.0
+        _chord = float(unique_x[-1] - unique_x[0]) if len(unique_x) > 1 else 1.0
 
         # REQUIRE chord_length if normalized coordinates
         if chord_length is None:
             # Heuristic: if x range is ~1.0, likely normalized
-            if abs(chord - 1.0) > 0.1:
+            if abs(_chord - 1.0) > 0.1:
                 # x range looks dimensional
-                chord_length = chord
+                chord_length = _chord
             else:
                 # Looks normalized, require explicit chord_length
                 return None

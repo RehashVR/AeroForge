@@ -23,33 +23,71 @@ import subprocess
 import tempfile
 import time
 import os
+import warnings
 from typing import Any, Optional
 
-import ansys.fluent.core as pyfluent
-from ansys.fluent.core import (
-    FluentVersion,
-    Dimension,
-    Precision,
-    UIMode,
-    connect_to_fluent,
-    launch_fluent,
-)
-try:
-    from ansys.fluent.core.solver import Solver
-except Exception:  # pragma: no cover - depends on PyFluent build
-    Solver = None
-from ansys.fluent.core.exceptions import PyFluentDeprecationWarning
-
 from aeroforge.cfd.exceptions import (
-    FluentConnectionError,
     FluentLaunchError,
     FluentNotAvailableError,
     SessionCleanupError,
 )
 
-import warnings
+# PyFluent is an optional dependency.  Import it lazily so that
+# ``import aeroforge.cfd.fluent.session`` works without PyFluent installed.
+_pyfluent = None
+_FluentVersion = None
+_Dimension = None
+_Precision = None
+_UIMode = None
+_connect_to_fluent = None
+_launch_fluent = None
+_solver = None
+_PyFluentDeprecationWarning = None
 
-warnings.filterwarnings("ignore", category=PyFluentDeprecationWarning)
+
+def _import_pyfluent():
+    """Lazily import PyFluent symbols.  Returns True if available."""
+    global _pyfluent, _FluentVersion, _Dimension, _Precision, _UIMode
+    global _connect_to_fluent, _launch_fluent, _solver, _PyFluentDeprecationWarning
+
+    if _pyfluent is not None:
+        return _pyfluent is not None  # Already attempted
+
+    try:
+        import ansys.fluent.core as _pyfluent_mod
+        from ansys.fluent.core import (
+            FluentVersion as _FluentVersion_mod,
+            Dimension as _Dimension_mod,
+            Precision as _Precision_mod,
+            UIMode as _UIMode_mod,
+            connect_to_fluent as _connect_to_fluent_mod,
+            launch_fluent as _launch_fluent_mod,
+        )
+        try:
+            from ansys.fluent.core.solver import Solver as _solver_mod  # noqa: N813
+        except Exception:
+            _solver_mod = None
+        from ansys.fluent.core.exceptions import (
+            PyFluentDeprecationWarning as _PyFluentDeprecationWarning_mod,
+        )
+
+        _pyfluent = _pyfluent_mod
+        _FluentVersion = _FluentVersion_mod
+        _Dimension = _Dimension_mod
+        _Precision = _Precision_mod
+        _UIMode = _UIMode_mod
+        _connect_to_fluent = _connect_to_fluent_mod
+        _launch_fluent = _launch_fluent_mod
+        _solver = _solver_mod
+        _PyFluentDeprecationWarning = _PyFluentDeprecationWarning_mod
+
+        # Suppress PyFluent deprecation warnings when available.
+        warnings.filterwarnings("ignore", category=_PyFluentDeprecationWarning)
+        return True
+    except ImportError:
+        _pyfluent = None
+        return False
+
 
 # Locate the Fluent 2026 R1 executable.
 FLUENT_EXE = r"C:\Program Files\ANSYS Inc\ANSYS Student\v261\fluent\ntbin\win64\fluent.exe"
@@ -86,11 +124,7 @@ class FluentSessionManager:
 
     def is_available(self) -> bool:
         """Return True if PyFluent and Fluent are importable/detectable."""
-        try:
-            import ansys.fluent.core  # noqa: F401
-            return True
-        except ImportError:
-            return False
+        return _import_pyfluent()
 
     @property
     def name(self) -> str:
@@ -100,14 +134,10 @@ class FluentSessionManager:
     def version(self) -> str:
         if self._fluent_version is not None:
             return self._fluent_version
-        try:
-            import ansys.fluent.core as pyfluent
-
-            vi = getattr(pyfluent, "version_info", None)
+        if _import_pyfluent() and _pyfluent is not None:
+            vi = getattr(_pyfluent, "version_info", None)
             if vi is not None:
                 return str(vi)
-        except Exception:
-            pass
         return "unknown"
 
     # ------------------------------------------------------------------
@@ -186,17 +216,17 @@ class FluentSessionManager:
 
         Returns the connected PyFluent solver session.
         """
-        if Solver is None:
+        if not _import_pyfluent() or _solver is None:
             raise FluentLaunchError(
                 "ansys.fluent.core.solver.Solver is not importable"
             )
 
-        ui_mode_value = UIMode.NO_GUI_OR_GRAPHICS
-        precision_value = Precision.DOUBLE if precision == "double" else Precision.SINGLE
-        dimension_value = Dimension.TWO
+        ui_mode_value = _UIMode.NO_GUI_OR_GRAPHICS
+        precision_value = _Precision.DOUBLE if precision == "double" else _Precision.SINGLE
+        dimension_value = _Dimension.TWO
 
-        session = Solver.from_install(
-            product_version=FluentVersion.v261,
+        session = _solver.from_install(
+            product_version=_FluentVersion.v261,
             dimension=dimension_value,
             precision=precision_value,
             processor_count=processor_count,
@@ -237,8 +267,13 @@ class FluentSessionManager:
 
         Returns the connected PyFluent solver session.
         """
+        if not _import_pyfluent():
+            raise FluentLaunchError(
+                "ansys.fluent.core.connect_to_fluent is not importable"
+            )
+
         sifile = os.path.abspath(
-            tempfile.mktemp(suffix=".txt", prefix="fluent_sifile_")
+            tempfile.mkstemp(suffix=".txt", prefix="fluent_sifile_")[1]
         )
 
         # Build the Fluent command line.
@@ -305,7 +340,7 @@ class FluentSessionManager:
         port = int(port_str)
 
         # Connect via PyFluent.
-        session = connect_to_fluent(ip=ip, port=port, password=password)
+        session = _connect_to_fluent(ip=ip, port=port, password=password)
 
         # Store the process so we can terminate it on close.
         session._fluent_proc = proc  # type: ignore[attr-defined]
@@ -340,10 +375,10 @@ class FluentSessionManager:
 
         try:
             if port is not None:
-                session = connect_to_fluent(port=port)
+                session = _connect_to_fluent(port=port)
             else:
-                session = connect_to_fluent()
-        except Exception as exc:
+                session = _connect_to_fluent()
+        except Exception as _exc:
             # Fall back to launching a new session
             return self.launch_session()
 

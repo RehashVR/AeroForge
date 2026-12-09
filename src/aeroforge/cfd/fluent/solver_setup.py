@@ -7,8 +7,10 @@ are verified after application.
 
 from __future__ import annotations
 
+from typing import Any
+
 from aeroforge.cfd.config import CFDConfiguration
-from aeroforge.cfd.exceptions import ConfigurationError, SolverConfigurationError
+from aeroforge.cfd.exceptions import SolverConfigurationError
 
 
 def configure_solver(session: Any, config: CFDConfiguration) -> None:

@@ -45,6 +45,22 @@ from aeroforge.cfd.fluent.monitors import check_convergence
 from aeroforge.cfd.fluent.results import extract_results
 
 
+class TestOptionalDependency:
+    """Test that optional PyFluent dependency is handled gracefully."""
+
+    def test_fluent_session_importable_without_pyfluent(self):
+        """FluentSessionManager should be importable even without PyFluent."""
+        # This test verifies that importing FluentSessionManager does not
+        # require ansys.fluent.core to be installed at module level.
+        from aeroforge.cfd.fluent.session import FluentSessionManager
+        assert FluentSessionManager is not None
+
+    def test_fluent_package_importable_without_pyfluent(self):
+        """The aeroforge.cfd.fluent package should import without PyFluent."""
+        import aeroforge.cfd.fluent
+        assert aeroforge.cfd.fluent is not None
+
+
 class MockSession:
     """Minimal mock of a PyFluent solver session."""
 
@@ -65,7 +81,23 @@ class TestFluentSessionManager:
 
     def test_is_available(self):
         mgr = FluentSessionManager()
-        assert mgr.is_available() is True
+        # is_available() should correctly reflect whether PyFluent is installed
+        result = mgr.is_available()
+        assert isinstance(result, bool)
+
+    def test_launch_session_raises_when_unavailable(self):
+        """launch_session should raise FluentNotAvailableError when PyFluent is absent."""
+        mgr = FluentSessionManager()
+        if not mgr.is_available():
+            with pytest.raises(FluentNotAvailableError):
+                mgr.launch_session()
+        else:
+            # PyFluent is installed in this environment — test the error path
+            # by mocking is_available to return False
+            import unittest.mock
+            mgr.is_available = unittest.mock.Mock(return_value=False)
+            with pytest.raises(FluentNotAvailableError):
+                mgr.launch_session()
 
     def test_name_and_version(self):
         mgr = FluentSessionManager()

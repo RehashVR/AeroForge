@@ -32,11 +32,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import os
 import shutil
 import subprocess
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -45,14 +44,14 @@ import numpy as np
 from aeroforge.cfd.su2.export_s2b import export_mesh_to_su2b, validate_su2b_file
 from aeroforge.meshing.rans_profile import (
     FlowConditions,
-    design_inflation,
     RANSLayerSpec,
+    design_inflation,
 )
 
 
 # Defaults verified against the installed SU2 8.6.0 executable.
 SU2_EXECUTABLE = Path(r"C:\AeroForge\SU2\bin\SU2_CFD.exe")
-SU2_VERSION_STRING = "SU2 v8.6.0 \"Harrier\""
+SU2_VERSION_STRING = 'SU2 v8.6.0 "Harrier"'
 
 # TMR farfield turbulence for SST (turbmodels.larc.nasa.gov, 2DN0012):
 # intensity 0.052% (fraction 0.00052) and turbulent-to-laminar viscosity
@@ -177,7 +176,7 @@ def build_gmsh_mesh(case_dir: Path,
     gmsh.clear()
     gmsh.model.add("rans_case")
 
-    H, L = farfield_height, farfield_length
+    H, L = farfield_height, farfield_length  # noqa: N806,E741
 
     # --- Airfoil geometry ---
     n_pts = len(x)
@@ -341,7 +340,6 @@ def build_gmsh_mesh(case_dir: Path,
     quality = _mesh_quality(coords, volume_elem_list)
 
     # Node spacing along the airfoil wall (for the report)
-    wall_nodes = set()
     for pair in boundary_pairs:
         pass  # (wall nodes identified below from marker edges)
 
@@ -380,8 +378,11 @@ def _mesh_quality(coords: np.ndarray,
         pts = coords[[c - 1 for c in conn], :2]
         if su2_type == 5 and len(conn) == 3:
             a, b, c = pts
-            edge = lambda p, q: np.linalg.norm(q - p)
-            e0, e1, e2 = edge(a, b), edge(b, c), edge(c, a)
+
+            def _edge(p, q):
+                return np.linalg.norm(q - p)
+
+            e0, e1, e2 = _edge(a, b), _edge(b, c), _edge(c, a)
             area = 0.5 * ((b[0] - a[0]) * (c[1] - a[1])
                           - (b[1] - a[1]) * (c[0] - a[0]))
             if area < 0:

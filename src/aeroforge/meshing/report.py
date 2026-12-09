@@ -8,7 +8,7 @@ in design logs, PRs, or automated CI pipelines.
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 import hashlib
 import json

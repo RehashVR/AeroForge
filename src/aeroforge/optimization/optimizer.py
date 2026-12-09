@@ -9,16 +9,15 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
-import os
 import time
-import uuid
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Callable
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
+import pandas as pd
 
+from aeroforge.geometry.models import AirfoilGeometry
 from aeroforge.optimization.parameterization import (
     HicksHenneParameterization,
     apply_design_variables,
@@ -28,8 +27,6 @@ from aeroforge.optimization.parameterization import (
 from aeroforge.optimization.constraints import (
     GeometricConstraints,
     validate_geometry,
-    GeometryValidationResult,
-    create_baseline_constraints,
 )
 
 
@@ -385,7 +382,6 @@ class OptimizationEngine:
 
     def _extract_cfd_results(self, case_result) -> CFDEvaluationResult:
         """Extract aerodynamic coefficients and convergence data from CaseResult."""
-        import pandas as pd
         from aeroforge.analysis.surface import extract_surface
 
         if case_result.return_code != 0:

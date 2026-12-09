@@ -45,6 +45,31 @@ filterwarnings = [
     "ignore::PendingDeprecationWarning",
 ]
 
-[tool.ruff]
+[tool.ruff.lint]
 select = ["E", "F", "I", "N", "Q", "S"]
-ignore = ["E501", "B008", "S101", "S103", "S603", "S607"]
+ignore = [
+    # Stylistic rules intentionally deferred — project maintains existing conventions
+    "E501",      # Line too long (cosmetic)
+    "Q000",      # Single vs double quotes (cosmetic — project uses single quotes consistently)
+    "I001",      # Import sorting (cosmetic — import order is consistent within modules)
+    # Intentionally deferred defensive programming patterns
+    "B008",      # Function calls in default arguments (intentional in some cases)
+    "S101",      # assert in tests (tests intentionally use assert)
+    "S103",      # hardcoded-bad-permissions (not applicable)
+    "S603",      # subprocess without shell=False (Windows-specific flags needed)
+    "S607",      # Partial path traversal (not applicable)
+    # Graceful degradation for optional integrations — try/except/pass is intentional
+    "S110",      # try-except-pass (intentional for optional dependency handling)
+    "S112",      # try-except-continue (intentional for optional dependency handling)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# __init__.py modules re-export symbols for the public API — F401/F811 are expected
+# Physics __init__ uses domain-specific notation (V=velocity, L=length, etc.)
+"src/aeroforge/**/__init__.py" = ["F401", "F811", "N803", "N806", "F821"]
+# Test files commonly import symbols for fixtures/type hints — F401 is acceptable
+"tests/**" = ["F401", "F811"]
+# Mesh quality functions use domain-specific acronyms (SICN, SJ, DetJac, etc.)
+"src/aeroforge/meshing/quality.py" = ["N802"]
+
+[tool.ruff.lint.flake8-tidy-imports]

@@ -7,8 +7,8 @@ configuration, execution, monitoring, and result extraction.
 
 from __future__ import annotations
 
+import hashlib
 import os
-import shutil
 import subprocess
 import time
 import uuid
@@ -18,24 +18,15 @@ from typing import Any, Dict, List, Optional, Tuple
 from aeroforge.cfd.backend import CFDBackend
 from aeroforge.cfd.config import CFDConfiguration
 from aeroforge.cfd.exceptions import (
-    CFDError,
     MeshImportError,
-    MeshValidationError,
-    SolverConfigurationError,
-    InitializationError,
     ExecutionError,
-    ResultExtractionError,
-    SessionCleanupError,
 )
-from aeroforge.cfd.models import CFDResult, RunState
-from aeroforge.cfd.su2.config import SU2RuntimeConfig, SU2SolverConfig, SU2MeshExportConfig
-from aeroforge.cfd.su2.mesh_export import export_mesh_to_su2, validate_su2_mesh
-from aeroforge.cfd.su2.mesh_export import compute_file_hash, get_mesh_markers
+from aeroforge.cfd.models import CFDResult
+from aeroforge.cfd.su2.config import SU2RuntimeConfig, SU2SolverConfig
+from aeroforge.cfd.su2.mesh_export import validate_su2_mesh
+from aeroforge.cfd.su2.mesh_export import get_mesh_markers
 from aeroforge.cfd.su2.export_s2b import validate_su2b_file
 from aeroforge.cfd.su2.case_run import TURB_INTENSITY_INF, TURB_VISCOSITY_RATIO_INF
-from aeroforge.meshing.backend_gmsh import generate_mesh, reconcile_element_counts
-from aeroforge.meshing.domain import generate_domain, generate_hybrid_domain
-from aeroforge.geometry.models import AirfoilGeometry
 
 
 class SU2Session:
@@ -147,9 +138,6 @@ class SU2Backend(CFDBackend):
             return path
         return None
 
-    def is_available(self) -> bool:
-        return self._resolve_executable() is not None
-
     def launch_session(
         self,
         processor_count: int = 2,
@@ -182,7 +170,7 @@ class SU2Backend(CFDBackend):
             raise RuntimeError("SU2_CFD executable not found")
 
         # Create unique working directory for this session
-        session_id = str(uuid.uuid4())[:8]
+        _session_id = str(uuid.uuid4())[:8]
         work_dir = self.base_work_dir / f"su2_run_{uuid.uuid4().hex[:8]}"
         work_dir.mkdir(parents=True, exist_ok=True)
 
@@ -562,7 +550,7 @@ SCREEN_OUTPUT= ( INNER_ITER, RMS_PRESSURE, RMS_TKE, RMS_DISSIPATION, LIFT, DRAG 
         # Find output files
         work_dir = Path(session.work_dir)
         dat_files = list(work_dir.glob("*.dat"))
-        vtk_files = list(work_dir.glob("*.vtk")) + list(work_dir.glob("*.vtu"))
+        _vtk_files = list(work_dir.glob("*.vtk")) + list(work_dir.glob("*.vtu"))
 
         if not dat_files:
             result.errors.append("No SU2 output files found")
@@ -638,7 +626,7 @@ SCREEN_OUTPUT= ( INNER_ITER, RMS_PRESSURE, RMS_TKE, RMS_DISSIPATION, LIFT, DRAG 
 
     def save_case_data(self, session: Any, base_path: str) -> Tuple[str, str]:
         """Save case and data files."""
-        work_dir = Path(session.work_dir)
+        _work_dir = Path(session.work_dir)
         case_file = Path(base_path).with_suffix(".cfg")
         data_file = Path(base_path).with_suffix(".dat")
 
@@ -651,14 +639,6 @@ SCREEN_OUTPUT= ( INNER_ITER, RMS_PRESSURE, RMS_TKE, RMS_DISSIPATION, LIFT, DRAG 
         if session.process is None:
             return False
         return session.process.poll() is None
-
-    @property
-    def name(self) -> str:
-        return "SU2"
-
-    @property
-    def version(self) -> str:
-        return "8.6.0"
 
 
 __all__ = ["SU2Backend", "SU2Session"]

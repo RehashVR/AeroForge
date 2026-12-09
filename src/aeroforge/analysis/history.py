@@ -24,7 +24,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence
 
 
 # ---------------------------------------------------------------------------
@@ -303,8 +303,6 @@ def _has_column(records: Sequence[Dict[str, float]], col: str) -> bool:
 # ---------------------------------------------------------------------------
 # Forces breakdown file (WRT_FORCES_BREAKDOWN= YES)
 # ---------------------------------------------------------------------------
-
-import re as _re
 
 
 def parse_forces_breakdown(filepath: str) -> Dict[str, Dict[str, float]]:

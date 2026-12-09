@@ -6,13 +6,11 @@ integrates with the existing RunManifest reproducibility framework.
 
 from __future__ import annotations
 
-import json
 import os
 from datetime import datetime, timezone
-from typing import Any
 
 from aeroforge.cfd.config import CFDConfiguration
-from aeroforge.cfd.models import CFDResult, RunState
+from aeroforge.cfd.models import CFDResult
 from aeroforge.meshing.report import RunManifest, compute_file_hash
 
 

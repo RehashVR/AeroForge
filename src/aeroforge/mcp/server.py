@@ -9,17 +9,14 @@ and workflow orchestration.
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import json
 import logging
-import os
 import sys
 import time
-import traceback
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import Dict, List, Optional, Union
 
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
@@ -28,66 +25,23 @@ from mcp.types import (
     ListToolsResult,
     Tool,
     TextContent,
-    ImageContent,
-    EmbeddedResource,
     PaginatedRequestParams,
     CallToolRequestParams,
-    CallToolResult,
-    ListToolsResult,
-    EmptyResult,
-    ReadResourceResult,
-    InputRequiredResult,
 )
 
-from aeroforge.geometry.models import AirfoilGeometry
 from aeroforge.geometry.naca4 import naca4_coordinates
 from aeroforge.geometry.validation import validate_airfoil_geometry
-from aeroforge.meshing.backend_gmsh import (
-    generate_mesh as gmsh_generate_mesh,
-    write_mesh as gmsh_write_mesh,
-    add_physical_groups,
-    add_boundary_layer_field,
-    add_refinement_fields,
-    reconcile_element_counts,
-    meshquality,
-)
-from aeroforge.meshing.config import (
-    MeshConfiguration,
-    DomainConfiguration,
-    BoundaryLayerConfiguration,
-)
+from aeroforge.meshing.backend_gmsh import meshquality, reconcile_element_counts
 from aeroforge.cfd.su2.case_run import (
-    run_case,
-    FlowConditions,
-    design_inflation,
-    CaseResult,
     build_gmsh_mesh,
     export_mesh_to_su2b,
+    FlowConditions,
+    design_inflation,
 )
 from aeroforge.cfd.su2.export_s2b import validate_su2b_file
-from aeroforge.analysis.surface import extract_surface, yplus_statistics
-from aeroforge.analysis.history import (
-    parse_su2_history,
-    assess_convergence as assess_conv,
-    ConvergenceReport,
-)
-from aeroforge.optimization.optimizer import (
-    OptimizationConfig,
-    OptimizationState,
-    run_optimization,
-)
-from aeroforge.optimization.parameterization import (
-    HicksHenneParameterization,
-    reconstruct_baseline_geometry,
-    apply_design_variables,
-    compute_geometry_hash,
-)
-from aeroforge.optimization.constraints import (
-    GeometricConstraints,
-    validate_geometry as validate_geom,
-    create_baseline_constraints,
-    GeometryValidationResult,
-)
+from aeroforge.analysis.surface import extract_surface
+from aeroforge.analysis.history import parse_su2_history, assess_convergence as assess_conv
+from aeroforge.optimization.parameterization import compute_geometry_hash
 
 import numpy as np
 
@@ -603,11 +557,11 @@ class AeroForgeMCPServer:
                 
                 result = await handler(params.arguments)
                 return CallToolResult(content=[TextContent(type="text", text=json.dumps(result, indent=2))])
-            except Exception as e:
+            except Exception as _e:
                 logger.exception(f"Error in tool {params.name}")
                 error_msg = {
-                    "error": str(e),
-                    "type": type(e).__name__,
+                    "error": str(_e),
+                    "type": type(_e).__name__,
                     "tool": params.name,
                 }
                 return CallToolResult(
@@ -627,25 +581,22 @@ class AeroForgeMCPServer:
         
         # Check SU2 availability
         su2_available = SERVER_CONFIG.su2_executable.exists()
-        su2_version = "unknown"
         if su2_available:
             try:
                 result = subprocess.run(
                     [str(SERVER_CONFIG.su2_executable), "--version"],
                     capture_output=True, text=True, timeout=10
                 )
-                su2_version = result.stdout.strip() or result.stderr.strip() or "unknown"
+                _su2_version = result.stdout.strip() or result.stderr.strip() or "unknown"
             except Exception:
                 pass
         
         # Check Gmsh
-        gmsh_available = False
-        gmsh_version = "unknown"
         try:
             import gmsh
             gmsh.initialize()
-            gmsh_available = True
-            gmsh_version = gmsh.__version__ if hasattr(gmsh, '__version__') else "4.15+"
+            _gmsh_available = True
+            _gmsh_version = gmsh.__version__ if hasattr(gmsh, '__version__') else "4.15+"
             gmsh.finalize()
         except Exception:
             pass
@@ -701,12 +652,12 @@ class AeroForgeMCPServer:
         num_points = args.get("num_points", 160)
         chord = args.get("chord", 1.0)
         spacing = args.get("spacing", "cosine")
-        export_format = args.get("export_format", "internal")
+        _export_format = args.get("export_format", "internal")
         
         if family != "naca4":
             raise ValueError(f"Unsupported airfoil family: {family}")
         
-        geom = naca4_coordinates(
+        _geom = naca4_coordinates(
             naca_designation=designation,
             num_points=num_points,
             chord=chord,
@@ -714,12 +665,12 @@ class AeroForgeMCPServer:
         )
         
         geom_id = f"naca{designation}_{num_points}pts_{uuid.uuid4().hex[:8]}"
-        geom.metadata["geometry_id"] = geom_id
-        geom.metadata["generation_time"] = time.time()
+        _geom.metadata["geometry_id"] = geom_id
+        _geom.metadata["generation_time"] = time.time()
         
-        geom_hash = compute_geometry_hash(geom)
+        geom_hash = compute_geometry_hash(_geom)
         
-        validation = validate_airfoil_geometry(geom)
+        validation = validate_airfoil_geometry(_geom)
         
         # Convert ValidationResult to dict for JSON serialization
         validation_dict = {
@@ -761,14 +712,14 @@ class AeroForgeMCPServer:
         designation = parts[0][4:]
         num_points = int(parts[1].replace("pts", ""))
         
-        geom = naca4_coordinates(
+        _geom = naca4_coordinates(
             naca_designation=designation,
             num_points=num_points,
             chord=1.0,
             spacing="cosine",
         )
         
-        validation = validate_airfoil_geometry(geom)
+        validation = validate_airfoil_geometry(_geom)
         
         # Convert ValidationResult to dict for JSON serialization
         validation_dict = {
@@ -780,7 +731,7 @@ class AeroForgeMCPServer:
         
         detailed = {}
         if "all" in checks or "chord" in checks:
-            x_all = np.concatenate([geom.x_upper, geom.x_lower])
+            x_all = np.concatenate([_geom.x_upper, _geom.x_lower])
             computed_chord = float(np.max(x_all) - np.min(x_all))
             detailed["chord"] = {
                 "expected": 1.0,
@@ -803,7 +754,7 @@ class AeroForgeMCPServer:
         import gmsh
         
         geometry_id = args.get("geometry_id")
-        mesh_profile = args.get("mesh_profile", "medium")
+        _mesh_profile = args.get("mesh_profile", "medium")
         surface_spacing = args.get("surface_spacing", 0.02)
         farfield_spacing = args.get("farfield_spacing", 0.8)
         farfield_height = args.get("farfield_height", 10.0)
@@ -814,7 +765,7 @@ class AeroForgeMCPServer:
         designation = parts[0][4:]
         num_points = int(parts[1].replace("pts", ""))
         
-        geom = naca4_coordinates(
+        _geom = naca4_coordinates(
             naca_designation=designation,
             num_points=num_points,
             chord=1.0,
@@ -923,7 +874,7 @@ class AeroForgeMCPServer:
         """Prepare a complete CFD case directory."""
         geometry_id = args.get("geometry_id")
         mesh_path = validate_path(args.get("mesh_path"), must_exist=True)
-        solver_profile = args.get("solver_profile", "inc_rans_sst_steady")
+        _solver_profile = args.get("solver_profile", "inc_rans_sst_steady")
         ref_cond = args.get("reference_conditions", {})
         max_iterations = args.get("max_iterations", 800)
         cfl = args.get("cfl", 1.0)
@@ -950,7 +901,7 @@ class AeroForgeMCPServer:
             alpha_deg=ref_cond.get("alpha_deg", 2.0),
         )
         
-        layer = design_inflation(cond, y_plus_target=1.0, n_layers=20)
+        _layer = design_inflation(cond, y_plus_target=1.0, n_layers=20)
         
         from aeroforge.cfd.su2.case_run import write_su2_config
         cfg_path = case_dir / "case.cfg"
@@ -963,7 +914,7 @@ class AeroForgeMCPServer:
         )
         
         config_hash = sha256_file_sync(cfg_path)
-        mesh_hash = sha256_file_sync(mesh_dest)
+        _mesh_hash = sha256_file_sync(mesh_dest)
         
         manifest = {
             "case_id": case_id,
@@ -1088,12 +1039,12 @@ class AeroForgeMCPServer:
                     "error": f"CFD execution timed out after {timeout_seconds} seconds",
                     "status": "timeout",
                 }
-            except Exception as e:
+            except Exception as _e:
                 manifest["status"] = "error"
                 manifest["completed"] = time.time()
-                manifest["error"] = str(e)
+                manifest["error"] = str(_e)
                 (case_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2))
-                return {"error": str(e), "status": "error"}
+                return {"error": str(_e), "status": "error"}
             finally:
                 _active_cfd_count -= 1
     
@@ -1362,7 +1313,7 @@ class AeroForgeMCPServer:
             history_path = case_dir / "history.csv"
             forces_path = case_dir / "forces_breakdown.dat"
             
-            cl = cd = rms_p = l_over_d = cm = None
+            cl = cd = l_over_d = cm = None
             if (case_dir / "history.csv").exists():
                 import pandas as pd
                 df = pd.read_csv(history_path)
@@ -1371,7 +1322,7 @@ class AeroForgeMCPServer:
                 rms_p_col = [c for c in df.columns if 'rms[P]' in c][0]
                 cl = float(df[cl_col].iloc[-1])
                 cd = float(df[cd_col].iloc[-1])
-                rms_p = float(df[rms_p_col].iloc[-1])
+                _rms_p = float(df[rms_p_col].iloc[-1])
                 l_over_d = cl / cd if cd > 0 else None
             
             if forces_path.exists():
@@ -1514,7 +1465,7 @@ def main() -> None:
         asyncio.run(server.run())
     except KeyboardInterrupt:
         logger.info("Server stopped by user")
-    except Exception as e:
+    except Exception as _e:
         logger.exception("Server error")
         sys.exit(1)
 

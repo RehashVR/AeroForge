@@ -16,7 +16,6 @@ try:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.collections import PolyCollection
-    import matplotlib.colors as mcolors
     HAS_MATPLOTLIB = True
 except ImportError:
     HAS_MATPLOTLIB = False
@@ -24,7 +23,6 @@ except ImportError:
 import gmsh
 
 from aeroforge.meshing.boundary_layer import (
-    get_wall_adjacent_elements,
     classify_quads_by_wall_proximity,
 )
 
@@ -86,7 +84,7 @@ def plot_mesh(
     # Classify quads by wall proximity
     classification = classify_quads_by_wall_proximity(airfoil_curve_tags)
     bl_quads = set(classification.get("bl_quads", []))
-    outer_quads = set(classification.get("outer_quads", []))
+    _outer_quads = set(classification.get("outer_quads", []))
 
     # Get all 2D elements
     elem_types, elem_tags, _ = gmsh.model.mesh.getElements(2)

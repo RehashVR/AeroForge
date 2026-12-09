@@ -1,7 +1,7 @@
 """Geometry validation engine."""
 
 import numpy as np
-from typing import Dict, List, Any, Optional, Tuple
+from typing import List
 from aeroforge.geometry.models import AirfoilGeometry
 
 

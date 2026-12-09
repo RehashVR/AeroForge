@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
@@ -21,9 +21,8 @@ from aeroforge.cfd.su2.case_run import (
     design_inflation,
 )
 from aeroforge.cfd.su2.export_s2b import validate_su2b_file
-from aeroforge.analysis.surface import extract_surface, yplus_statistics
-from aeroforge.analysis.history import parse_su2_history, assess_residuals
-from aeroforge.optimization.constraints import validate_geometry, GeometryValidationResult
+from aeroforge.analysis.surface import extract_surface
+from aeroforge.optimization.constraints import validate_geometry
 from aeroforge.optimization.parameterization import compute_geometry_hash
 
 

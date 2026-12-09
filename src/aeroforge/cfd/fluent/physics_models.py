@@ -9,8 +9,10 @@ All settings are verified after application.
 
 from __future__ import annotations
 
+from typing import Any
+
 from aeroforge.cfd.config import CFDConfiguration
-from aeroforge.cfd.exceptions import ConfigurationError, SolverConfigurationError
+from aeroforge.cfd.exceptions import ConfigurationError
 
 
 def configure_physics(session: Any, config: CFDConfiguration) -> None:
@@ -29,7 +31,6 @@ def configure_physics(session: Any, config: CFDConfiguration) -> None:
         If a requested model is not available or cannot be applied.
     """
     phys = config.physics
-    num = config.numerical
 
     try:
         # Solver formulation
