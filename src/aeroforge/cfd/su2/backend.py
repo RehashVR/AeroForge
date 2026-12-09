@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 import subprocess
 import time
 import uuid
@@ -22,7 +23,7 @@ from aeroforge.cfd.exceptions import (
     ExecutionError,
 )
 from aeroforge.cfd.models import CFDResult
-from aeroforge.cfd.su2.config import SU2RuntimeConfig, SU2SolverConfig
+from aeroforge.cfd.su2.config import SU2RuntimeConfig
 from aeroforge.cfd.su2.mesh_export import validate_su2_mesh
 from aeroforge.cfd.su2.mesh_export import get_mesh_markers
 from aeroforge.cfd.su2.export_s2b import validate_su2b_file
@@ -187,7 +188,6 @@ class SU2Backend(CFDBackend):
                 mesh_filename = "mesh.su2b"
                 mesh_format = "SU2B"
             # Copy mesh file to working directory
-            import shutil
             shutil.copy2(mesh_path, work_dir / mesh_filename)
             # Validate and read markers from mesh
             if mesh_filename.endswith(".su2b"):
@@ -431,7 +431,7 @@ SCREEN_OUTPUT= ( INNER_ITER, RMS_PRESSURE, RMS_TKE, RMS_DISSIPATION, LIFT, DRAG 
                 pass
         self._sessions.clear()
 
-    def import_mesh(self, session: Any, mesh_file: str) -> dict[str, Any]:
+    def import_mesh(self, session: Any, mesh_file: str) -> None:
         """Import a mesh file into SU2.
 
         For SU2, this means validating the SU2 mesh file format
@@ -446,27 +446,23 @@ SCREEN_OUTPUT= ( INNER_ITER, RMS_PRESSURE, RMS_TKE, RMS_DISSIPATION, LIFT, DRAG 
             raise MeshImportError(f"Mesh validation failed: {validation.get('error')}")
 
         # Store mesh path in session
-        if hasattr(mesh_file, 'mesh_path'):
+        if hasattr(session, 'mesh_path'):
             session.mesh_path = mesh_file
 
-        fmt = "su2b" if mesh_file.lower().endswith(".su2b") else "su2"
-        return {
-            "mesh_file": mesh_file,
-            "file_hash": self._compute_file_hash(mesh_file),
-            "file_size_bytes": os.path.getsize(mesh_file),
-            "format": fmt,
-            "validation": validation,
-        }
-
-    def validate_mesh(self, mesh_file: str) -> dict[str, Any]:
+    def validate_mesh(self, session: Any) -> dict[str, Any]:
         """Validate an SU2 mesh file.
 
         Supports both ASCII .su2 and binary .su2b formats.
         """
+        mesh_file = getattr(session, 'mesh_path', None)
+        if not mesh_file or not os.path.exists(str(mesh_file)):
+            return {"valid": False, "error": "No mesh file found in session"}
+
+        mesh_file_str = str(mesh_file)
         try:
-            if mesh_file.lower().endswith(".su2b"):
-                return validate_su2b_file(mesh_file)
-            return validate_su2_mesh(mesh_file)
+            if mesh_file_str.lower().endswith(".su2b"):
+                return validate_su2b_file(mesh_file_str)
+            return validate_su2_mesh(mesh_file_str)
         except Exception as e:
             return {"valid": False, "error": str(e)}
 
@@ -484,19 +480,19 @@ SCREEN_OUTPUT= ( INNER_ITER, RMS_PRESSURE, RMS_TKE, RMS_DISSIPATION, LIFT, DRAG 
         # This is handled during config file generation
         pass
 
-    def configure_physics(self, session: Any, config: SU2SolverConfig) -> None:
+    def configure_physics(self, session: Any, config: CFDConfiguration) -> None:
         """Configure physical models (turbulence, energy equation, etc.)."""
         # Handled during config file generation
         pass
 
     def configure_boundary_conditions(
-        self, session: Any, config: SU2SolverConfig
+        self, session: Any, config: CFDConfiguration
     ) -> None:
         """Assign boundary conditions to imported zones."""
         # Handled during config file generation
         pass
 
-    def configure_solver(self, session: Any, config: SU2SolverConfig) -> None:
+    def configure_solver(self, session: Any, config: CFDConfiguration) -> None:
         """Configure numerical solver controls."""
         # Handled during config file generation
         pass
@@ -559,7 +555,7 @@ SCREEN_OUTPUT= ( INNER_ITER, RMS_PRESSURE, RMS_TKE, RMS_DISSIPATION, LIFT, DRAG 
         # Parse forces from history file
         history_files = list(work_dir.glob("*_history.csv")) + list(work_dir.glob("*_history.dat"))
         if history_files:
-            forces = self._parse_forces(history_files[0])
+            forces = self._parse_forces(str(history_files[0]))
             if forces:
                 result.lift_force = forces.get("lift")
                 result.drag_force = forces.get("drag")
@@ -571,20 +567,21 @@ SCREEN_OUTPUT= ( INNER_ITER, RMS_PRESSURE, RMS_TKE, RMS_DISSIPATION, LIFT, DRAG 
                 ref_area = config.reference_area()
                 if q > 0 and ref_area > 0:
                     if result.lift_force is not None:
-                        result.lift_coefficient = result.lift_force / (op.reference_area * q)
+                        result.lift_coefficient = result.lift_force / (ref_area * q)
                     if result.drag_force is not None:
-                        result.drag_coefficient = result.drag_force / (op.reference_area * q)
+                        result.drag_coefficient = result.drag_force / (ref_area * q)
                     if result.moment_force is not None:
-                        result.moment_coefficient = result.moment_force / (op.reference_area * q * config.chord)
+                        result.moment_coefficient = result.moment_force / (ref_area * q * config.chord)
 
         # Extract Cp distribution
         result.pressure_coefficient_file = self._extract_cp_distribution(work_dir)
 
         # Residuals
         if history_files:
-            result.final_continuity_residual = self._get_final_residual(history_files[0], "continuity")
-            result.final_x_momentum_residual = self._get_final_residual(history_files[0], "x-momentum")
-            result.final_y_momentum_residual = self._get_final_residual(history_files[0], "y-momentum")
+            history_file = str(history_files[0])
+            result.final_continuity_residual = self._get_final_residual(history_file, "continuity")
+            result.final_x_momentum_residual = self._get_final_residual(history_file, "x-momentum")
+            result.final_y_momentum_residual = self._get_final_residual(history_file, "y-momentum")
 
         return result
 

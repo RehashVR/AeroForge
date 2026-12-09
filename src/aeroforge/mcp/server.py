@@ -35,6 +35,8 @@ from aeroforge.meshing.backend_gmsh import meshquality, reconcile_element_counts
 from aeroforge.cfd.su2.case_run import (
     build_gmsh_mesh,
     export_mesh_to_su2b,
+)
+from aeroforge.meshing.rans_profile import (
     FlowConditions,
     design_inflation,
 )
@@ -159,7 +161,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_project_status",
             description="Get AeroForge project status, configuration, and available capabilities",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {},
                 "additionalProperties": False,
@@ -169,7 +171,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_generate_airfoil",
             description="Generate an airfoil geometry using the AeroForge geometry engine",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "family": {
@@ -218,7 +220,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_validate_geometry",
             description="Validate an airfoil geometry for engineering quality",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "geometry_id": {
@@ -253,7 +255,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_generate_mesh",
             description="Generate a computational mesh using Gmsh",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "geometry_id": {
@@ -326,7 +328,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_validate_mesh",
             description="Validate a generated mesh for quality and RANS suitability",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "mesh_path": {
@@ -357,7 +359,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_prepare_cfd_case",
             description="Prepare a complete CFD case directory (does not run solver)",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "geometry_id": {
@@ -395,7 +397,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_run_cfd_case",
             description="Run a prepared CFD case (requires explicit execution authorization)",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "case_dir": {
@@ -412,7 +414,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_get_cfd_status",
             description="Get status of a CFD execution",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "case_dir": {"type": "string", "description": "Case directory path"},
@@ -424,7 +426,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_get_cfd_results",
             description="Retrieve aerodynamic results from a completed CFD case",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "case_dir": {"type": "string", "description": "Case directory path"},
@@ -438,7 +440,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_assess_convergence",
             description="Assess CFD convergence using deterministic AeroForge criteria",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "case_dir": {"type": "string", "description": "Case directory path"},
@@ -455,7 +457,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_get_optimization_status",
             description="Get status of an optimization study",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "study_dir": {"type": "string", "description": "Optimization study directory"},
@@ -467,7 +469,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_inspect_candidate",
             description="Inspect a specific optimization candidate in detail",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "study_dir": {"type": "string", "description": "Study directory"},
@@ -480,7 +482,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_compare_candidates",
             description="Compare multiple optimization candidates",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "study_dir": {"type": "string", "description": "Study directory"},
@@ -498,7 +500,7 @@ def get_tool_definitions() -> List[Tool]:
         Tool(
             name="aeroforge_generate_report",
             description="Generate an engineering report from simulation/optimization data",
-            inputSchema={
+            input_schema={
                 "type": "object",
                 "properties": {
                     "report_type": {
@@ -566,7 +568,7 @@ class AeroForgeMCPServer:
                 }
                 return CallToolResult(
                     content=[TextContent(type="text", text=json.dumps(error_msg, indent=2))],
-                    isError=True,
+                    is_error=True,
                 )
         
         self.server.add_request_handler("tools/call", CallToolRequestParams, call_tool)
@@ -661,7 +663,7 @@ class AeroForgeMCPServer:
             naca_designation=designation,
             num_points=num_points,
             chord=chord,
-            spacing=spacing,  # type: ignore
+            spacing=spacing,
         )
         
         geom_id = f"naca{designation}_{num_points}pts_{uuid.uuid4().hex[:8]}"
@@ -674,10 +676,10 @@ class AeroForgeMCPServer:
         
         # Convert ValidationResult to dict for JSON serialization
         validation_dict = {
-            "is_valid": validation.is_valid,
-            "critical_errors": validation.critical_errors,
-            "geometric_warnings": validation.geometric_warnings,
-            "formatting_issues": validation.formatting_issues,
+            "is_valid": validation["is_valid"],
+            "critical_errors": validation["critical_errors"],
+            "geometric_warnings": validation["geometric_warnings"],
+            "formatting_issues": validation["formatting_issues"],
         }
         
         result = {
@@ -705,6 +707,8 @@ class AeroForgeMCPServer:
         geometry_id = args.get("geometry_id")
         checks = args.get("checks", ["all"])
         
+        if not isinstance(geometry_id, str):
+            return {"error": "geometry_id is required"}
         parts = geometry_id.split("_")
         if len(parts) < 3 or not parts[0].startswith("naca"):
             raise ValueError(f"Invalid geometry ID format: {geometry_id}")
@@ -723,10 +727,10 @@ class AeroForgeMCPServer:
         
         # Convert ValidationResult to dict for JSON serialization
         validation_dict = {
-            "is_valid": validation.is_valid,
-            "critical_errors": validation.critical_errors,
-            "geometric_warnings": validation.geometric_warnings,
-            "formatting_issues": validation.formatting_issues,
+            "is_valid": validation["is_valid"],
+            "critical_errors": validation["critical_errors"],
+            "geometric_warnings": validation["geometric_warnings"],
+            "formatting_issues": validation["formatting_issues"],
         }
         
         detailed = {}
@@ -761,6 +765,8 @@ class AeroForgeMCPServer:
         farfield_length = args.get("farfield_length", 20.0)
         bl_config = args.get("boundary_layer", {})
         
+        if not isinstance(geometry_id, str):
+            return {"error": "geometry_id is required"}
         parts = geometry_id.split("_")
         designation = parts[0][4:]
         num_points = int(parts[1].replace("pts", ""))
@@ -839,7 +845,10 @@ class AeroForgeMCPServer:
     
     async def _handle_aeroforge_validate_mesh(self, args: Dict) -> Dict:
         """Validate a mesh for quality and RANS suitability."""
-        mesh_path = validate_path(args.get("mesh_path"), must_exist=True)
+        mesh_path_arg = args.get("mesh_path")
+        if not isinstance(mesh_path_arg, str):
+            return {"error": "mesh_path is required"}
+        mesh_path = validate_path(mesh_path_arg, must_exist=True)
         
         results = {}
         
@@ -873,7 +882,10 @@ class AeroForgeMCPServer:
     async def _handle_aeroforge_prepare_cfd_case(self, args: Dict) -> Dict:
         """Prepare a complete CFD case directory."""
         geometry_id = args.get("geometry_id")
-        mesh_path = validate_path(args.get("mesh_path"), must_exist=True)
+        mesh_path_arg = args.get("mesh_path")
+        if not isinstance(mesh_path_arg, str):
+            return {"error": "mesh_path is required"}
+        mesh_path = validate_path(mesh_path_arg, must_exist=True)
         _solver_profile = args.get("solver_profile", "inc_rans_sst_steady")
         ref_cond = args.get("reference_conditions", {})
         max_iterations = args.get("max_iterations", 800)
@@ -974,7 +986,10 @@ class AeroForgeMCPServer:
                 "execution_authorized": False,
             }
         
-        case_dir = validate_path(args.get("case_dir"), must_exist=True)
+        case_dir_arg = args.get("case_dir")
+        if not isinstance(case_dir_arg, str):
+            return {"error": "case_dir is required"}
+        case_dir = validate_path(case_dir_arg, must_exist=True)
         max_iterations = min(args.get("max_iterations", 800), SERVER_CONFIG.max_cfd_iterations)
         timeout_seconds = min(args.get("timeout_seconds", 7200), SERVER_CONFIG.max_cfd_runtime_seconds)
         
@@ -1050,7 +1065,10 @@ class AeroForgeMCPServer:
     
     async def _handle_aeroforge_get_cfd_status(self, args: Dict) -> Dict:
         """Get CFD execution status."""
-        case_dir = validate_path(args.get("case_dir"), must_exist=True)
+        case_dir_arg = args.get("case_dir")
+        if not isinstance(case_dir_arg, str):
+            return {"error": "case_dir is required"}
+        case_dir = validate_path(case_dir_arg, must_exist=True)
         
         manifest_path = case_dir / "run_manifest.json"
         if not manifest_path.exists():
@@ -1080,7 +1098,10 @@ class AeroForgeMCPServer:
     
     async def _handle_aeroforge_get_cfd_results(self, args: Dict) -> Dict:
         """Retrieve CFD results."""
-        case_dir = validate_path(args.get("case_dir"), must_exist=True)
+        case_dir_arg = args.get("case_dir")
+        if not isinstance(case_dir_arg, str):
+            return {"error": "case_dir is required"}
+        case_dir = validate_path(case_dir_arg, must_exist=True)
         include_surface = args.get("include_surface", True)
         include_history = args.get("include_history", True)
         
@@ -1131,7 +1152,10 @@ class AeroForgeMCPServer:
     
     async def _handle_aeroforge_assess_convergence(self, args: Dict) -> Dict:
         """Assess CFD convergence."""
-        case_dir = validate_path(args.get("case_dir"), must_exist=True)
+        case_dir_arg = args.get("case_dir")
+        if not isinstance(case_dir_arg, str):
+            return {"error": "case_dir is required"}
+        case_dir = validate_path(case_dir_arg, must_exist=True)
         
         history_path = case_dir / "history.csv"
         if not history_path.exists():
@@ -1188,7 +1212,10 @@ class AeroForgeMCPServer:
     
     async def _handle_aeroforge_get_optimization_status(self, args: Dict) -> Dict:
         """Get optimization study status."""
-        study_dir = validate_path(args.get("study_dir"), must_exist=True)
+        study_dir_arg = args.get("study_dir")
+        if not isinstance(study_dir_arg, str):
+            return {"error": "study_dir is required"}
+        study_dir = validate_path(study_dir_arg, must_exist=True)
         
         checkpoints = list(study_dir.glob("checkpoints/state_iter_*.json"))
         checkpoints.sort()
@@ -1211,7 +1238,10 @@ class AeroForgeMCPServer:
     
     async def _handle_aeroforge_inspect_candidate(self, args: Dict) -> Dict:
         """Inspect an optimization candidate."""
-        study_dir = validate_path(args.get("study_dir"), must_exist=True)
+        study_dir_arg = args.get("study_dir")
+        if not isinstance(study_dir_arg, str):
+            return {"error": "study_dir is required"}
+        study_dir = validate_path(study_dir_arg, must_exist=True)
         candidate_index = args.get("candidate_index", 0)
         
         checkpoints = list(study_dir.glob("checkpoints/state_iter_*.json"))
@@ -1242,7 +1272,10 @@ class AeroForgeMCPServer:
     
     async def _handle_aeroforge_compare_candidates(self, args: Dict) -> Dict:
         """Compare optimization candidates."""
-        study_dir = validate_path(args.get("study_dir"), must_exist=True)
+        study_dir_arg = args.get("study_dir")
+        if not isinstance(study_dir_arg, str):
+            return {"error": "study_dir is required"}
+        study_dir = validate_path(study_dir_arg, must_exist=True)
         candidate_indices = args.get("candidate_indices", [])
         
         checkpoints = list(study_dir.glob("checkpoints/state_iter_*.json"))
@@ -1292,9 +1325,15 @@ class AeroForgeMCPServer:
     async def _handle_aeroforge_generate_report(self, args: Dict) -> Dict:
         """Generate an engineering report."""
         report_type = args.get("report_type")
-        source_path = validate_path(args.get("source_path"), must_exist=True)
+        source_path_arg = args.get("source_path")
+        if not isinstance(source_path_arg, str):
+            return {"error": "source_path is required"}
+        source_path = validate_path(source_path_arg, must_exist=True)
         output_path = args.get("output_path")
         format_ = args.get("format", "markdown")
+        
+        if not isinstance(report_type, str):
+            return {"error": "report_type is required"}
         
         if not output_path:
             output_path = str(SERVER_CONFIG.project_root / "reports" / f"{report_type}_{int(time.time())}.md")

@@ -160,7 +160,7 @@ class ConvergenceReport:
 
 
 def assess_residuals(records: Sequence[Dict[str, float]],
-                     residual_cols: Dict[str, str] = None,
+                     residual_cols: Optional[Dict[str, str]] = None,
                      required_orders: float = 4.0) -> List[ResidualSummary]:
     """Compute order-of-magnitude reduction for each monitored residual.
 
@@ -246,7 +246,7 @@ def assess_convergence(records: Sequence[Dict[str, float]],
                        force_window: int = 100,
                        force_tol_range: float = 1e-3,
                        force_tol_oscillations: int = 4,
-                       residual_cols: Dict[str, str] = None) -> ConvergenceReport:
+                       residual_cols: Optional[Dict[str, str]] = None) -> ConvergenceReport:
     """Full multi-indicator convergence assessment for a steady case.
 
     The case is declared converged when *all* monitored residuals drop

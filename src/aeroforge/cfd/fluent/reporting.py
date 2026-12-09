@@ -180,14 +180,18 @@ def build_run_manifest(
 
     return RunManifest(
         run_id=run_id,
-        timestamp_utc=datetime.now(timezone.utc).isoformat(),
+        timestamp=datetime.now(timezone.utc).isoformat(),
         geometry_hash=config.geometry_hash or "unknown",
-        mesh_hash=config.mesh_hash or "unknown",
-        mesh_element_counts={
-            "triangles": getattr(result, "triangle_count", 0),
-            "quads": getattr(result, "quad_count", 0),
-            "total_cells": getattr(result, "cell_count", 0),
-        },
+        domain_configuration={},
+        mesh_configuration={},
+        boundary_layer_parameters={},
+        gmsh_version="unknown",
+        node_count=0,
+        cell_count=0,
+        element_distribution={},
+        quality_statistics={},
+        export_format="su2",
+        file_hash=config.mesh_hash or "unknown",
         cfd_configuration={
             "airfoil": config.airfoil_name,
             "chord": config.chord,

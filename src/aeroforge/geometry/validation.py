@@ -1,7 +1,7 @@
 """Geometry validation engine."""
 
 import numpy as np
-from typing import List
+from typing import Any, Dict, List
 from aeroforge.geometry.models import AirfoilGeometry
 
 
@@ -28,7 +28,7 @@ class ValidationResult:
         self.formatting_issues.append(message)
 
 
-def validate_airfoil_geometry(geometry: AirfoilGeometry) -> dict:
+def validate_airfoil_geometry(geometry: AirfoilGeometry) -> Dict[str, Any]:
     """Validate an AirfoilGeometry instance.
 
     Performs comprehensive checks on coordinate integrity and airfoil integrity.

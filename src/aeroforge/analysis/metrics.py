@@ -17,7 +17,7 @@ import numpy as np
 
 
 def paired_samples(a: Sequence[float], b: Sequence[float],
-                   x_a: Sequence[float] = None, x_b: Sequence[float] = None,
+                   x_a: Optional[Sequence[float]] = None, x_b: Optional[Sequence[float]] = None,
                    tol: float = 1e-9) -> Tuple[np.ndarray, np.ndarray]:
     """Interpolate series ``a(x_a)`` onto the abscissae of ``b(x_b)``.
 
@@ -33,22 +33,27 @@ def paired_samples(a: Sequence[float], b: Sequence[float],
             raise ValueError("Unpaired inputs must have equal length")
         return np.asarray(a, float), np.asarray(b, float)
 
-    x_a = np.asarray(x_a, float)
-    x_b = np.asarray(x_b, float)
-    a = np.asarray(a, float)
-    b = np.asarray(b, float)
+    if x_a is None or x_b is None:
+        if len(a) != len(b):
+            raise ValueError("Unpaired inputs must have equal length")
+        return np.asarray(a, float), np.asarray(b, float)
 
-    order = np.argsort(x_a)
-    x_as, a_s = x_a[order], a[order]
+    x_a_arr = np.asarray(x_a, dtype=float)
+    x_b_arr = np.asarray(x_b, dtype=float)
+    a_arr = np.asarray(a, dtype=float)
+    b_arr = np.asarray(b, dtype=float)
 
-    inside = (x_b >= x_as[0] - tol) & (x_b <= x_as[-1] + tol)
-    a_interp = np.interp(x_b[inside], x_as, a_s)
-    return a_interp, b[inside]
+    order = np.argsort(x_a_arr)
+    x_as, a_s = x_a_arr[order], a_arr[order]
+
+    inside = (x_b_arr >= x_as[0] - tol) & (x_b_arr <= x_as[-1] + tol)
+    a_interp = np.interp(x_b_arr[inside], x_as, a_s)
+    return a_interp, b_arr[inside]
 
 
 def error_metrics(cfd: Sequence[float], experiment: Sequence[float],
-                  cfd_x: Sequence[float] = None,
-                  exp_x: Sequence[float] = None,
+                  cfd_x: Optional[Sequence[float]] = None,
+                  exp_x: Optional[Sequence[float]] = None,
                   rel_eps: float = 1e-6) -> Dict[str, Optional[float]]:
     """Compute the comparison metric set for CFD vs experiment.
 

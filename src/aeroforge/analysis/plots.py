@@ -9,7 +9,7 @@ and Cp plots use the conventional inverted vertical axis.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, Sequence, Tuple
+from typing import Dict, Optional, Sequence, Tuple
 
 import matplotlib
 matplotlib.use("Agg")
@@ -32,7 +32,7 @@ def _save(fig: plt.Figure, out_base: Path, formats: Sequence[str] = ("png", "pdf
 
 
 def plot_cp_comparison(surf, case_id: str, out_base: Path,
-                       exp_x: np.ndarray = None, exp_cp: np.ndarray = None,
+                       exp_x: Optional[np.ndarray] = None, exp_cp: Optional[np.ndarray] = None,
                        exp_label: str = "Gregory & O'Reilly (Re=2.88e6)"):
     """Cp vs x/c, upper and lower surfaces, conventional inverted axis."""
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -129,7 +129,7 @@ def plot_force_history(records, case_id: str, out_base: Path):
 
 def plot_polar(cases: Dict[float, Tuple[float, float]],
                ladson_alpha=None, ladson_cl=None, ladson_cd=None,
-               out_base: Path = None, case_label: str = "AeroForge SST"):
+               out_base: Optional[Path] = None, case_label: str = "AeroForge SST"):
     """CL vs alpha and CD vs CL polar comparison against Ladson data.
 
     ``cases`` maps alpha_deg -> (CL, CD).
@@ -161,10 +161,12 @@ def plot_polar(cases: Dict[float, Tuple[float, float]],
     ax2.grid(True, alpha=0.3)
 
     fig.tight_layout()
+    if out_base is None:
+        return None
     return _save(fig, out_base)
 
 
-def plot_grid_convergence(results: Dict[str, object],
+def plot_grid_convergence(results: Dict[str, Dict[str, float]],
                           spacings: Dict[str, float],
                           case_label: str, out_base: Path):
     """Coefficient variation with grid spacing (3-level study)."""
