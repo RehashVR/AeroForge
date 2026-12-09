@@ -119,7 +119,7 @@ AeroForge v1.0.0 - NACA 0012 Baseline Demonstration
    Quality - Min angle: 22.5°
    Quality - Max aspect ratio: 125.3
    BL - First cell height: 1.00e-05
-   BL - Layers: 30
+   BL - Layers: 20
 
 5. Preparing SU2 CFD case...
    Case directory: runs/naca0012_baseline_demo
@@ -175,6 +175,8 @@ Reference values (Phase 5, fine mesh):
   CD ≈ 0.00886
   CM ≈ -0.0020
   L/D ≈ 12.2
+
+**Experimental comparison qualified** — CFD at Re=2.05e6, M=0.088 vs NASA TMR Ladson at Re=6M. Flow physics differ (laminar separation bubble behavior at lower Re). All comparisons qualified due to Reynolds number mismatch.
 ```
 
 ## Output Files

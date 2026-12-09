@@ -45,6 +45,8 @@ jobs:
           pip install pytest pytest-cov
       - name: Install Gmsh
         run: pip install gmsh>=4.15.2
+      - name: Verify Gmsh import
+        run: python -c "import gmsh; print('Gmsh version:', gmsh.__version__)"
       - name: Run tests
         run: python -m pytest tests/ -v --tb=short -x
         env:
@@ -66,6 +68,8 @@ jobs:
           pip install pytest pytest-cov
       - name: Install Gmsh
         run: pip install gmsh>=4.15.2
+      - name: Verify Gmsh import
+        run: python -c "import gmsh; print('Gmsh version:', gmsh.__version__)"
       - name: Run tests
         run: python -m pytest tests/ -v --tb=short -x
         env:

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import csv
 import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -328,12 +329,12 @@ def parse_forces_breakdown(filepath: str) -> Dict[str, Dict[str, float]]:
     current = "total"
 
     # The marker section starts after "Surface name:"; totals come first.
-    line_re = _re.compile(
+    line_re = re.compile(
         r"Total\s+(CL(?:/CD)?|CD|CMz|CFx|CFy)\s*:?\s*\(?[^)]*\)?\s*[:|]?\s*"
         r"(-?\d+\.?\d*(?:[eE][-+]?\d+)?)")
     for raw in text.splitlines():
         line = raw.strip()
-        m = _re.match(r"Surface name:\s*(.+)", line)
+        m = re.match(r"Surface name:\s*(.+)", line)
         if m:
             current = m.group(1).strip()
             continue
