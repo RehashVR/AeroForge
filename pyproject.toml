@@ -44,6 +44,9 @@ filterwarnings = [
     "ignore::DeprecationWarning",
     "ignore::PendingDeprecationWarning",
 ]
+markers = [
+    "integration: marks tests requiring external dependencies (e.g., Fluent, SU2)",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "Q", "S"]
@@ -64,9 +67,10 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# __init__.py modules re-export symbols for the public API — F401/F811 are expected
-# Physics __init__ uses domain-specific notation (V=velocity, L=length, etc.)
-"src/aeroforge/**/__init__.py" = ["F401", "F811", "N803", "N806", "F821"]
+# __init__.py modules re-export symbols for the public API — F401 is expected
+"src/aeroforge/**/__init__.py" = ["F401"]
+# Physics __init__ uses domain-specific notation (V=velocity, L=length, R=gas constant, T=temperature)
+"src/aeroforge/physics/physics/__init__.py" = ["N803", "N806"]
 # Test files commonly import symbols for fixtures/type hints — F401 is acceptable
 "tests/**" = ["F401", "F811"]
 # Mesh quality functions use domain-specific acronyms (SICN, SJ, DetJac, etc.)

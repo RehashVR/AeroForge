@@ -23,6 +23,7 @@ from aeroforge.core.validation import (
     validate_specific_heat_ratio,
     validate_mach_number,
     validate_reynolds_number,
+    validate_velocity,
 )
 from aeroforge.core.exceptions import (
     AeroForgeError,

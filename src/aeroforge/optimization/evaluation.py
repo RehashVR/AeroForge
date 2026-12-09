@@ -17,10 +17,9 @@ import numpy as np
 from aeroforge.cfd.su2.case_run import (
     run_case,
     CaseResult,
-    FlowConditions,
-    design_inflation,
 )
 from aeroforge.cfd.su2.export_s2b import validate_su2b_file
+from aeroforge.meshing.rans_profile import FlowConditions, design_inflation
 from aeroforge.analysis.surface import extract_surface
 from aeroforge.optimization.constraints import validate_geometry
 from aeroforge.optimization.parameterization import compute_geometry_hash

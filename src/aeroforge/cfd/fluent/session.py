@@ -272,9 +272,11 @@ class FluentSessionManager:
                 "ansys.fluent.core.connect_to_fluent is not importable"
             )
 
-        sifile = os.path.abspath(
-            tempfile.mkstemp(suffix=".txt", prefix="fluent_sifile_")[1]
-        )
+        # Create a temporary server-info file. mkstemp returns (fd, path);
+        # close the fd immediately — Fluent will open the path itself.
+        _fd, sifile_path = tempfile.mkstemp(suffix=".txt", prefix="fluent_sifile_")
+        os.close(_fd)
+        sifile = os.path.abspath(sifile_path)
 
         # Build the Fluent command line.
         precision_flag = "2ddp" if precision == "double" else "2dp"

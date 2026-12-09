@@ -32,7 +32,7 @@ from .optimizer import (
 )
 from .evaluation import (
     CFDEvaluationConfig,
-    CFDEvaluationResult,
+    CFDEvaluationResult as CFDEvaluationResultEval,
     evaluate_candidate,
     evaluate_candidates_batch,
 )
