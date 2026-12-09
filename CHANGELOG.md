@@ -1,5 +1,14 @@
 # AeroForge Changelog
 
+## [1.0.1] - 2026-12-09
+
+### Changed
+- Bumped version from 1.0.0 to 1.0.1 for release-readiness corrections
+- Fixed CI workflow: push/pull_request branches changed from `main` to `master`
+- Scoped `id-token: write` permission to publishing jobs only in publish.yml
+- Added tag version verification step to publish.yml before production publishing
+- Fixed NACA 0012 demonstration: BL layers count corrected (20, not 30), variable scope fixes for `case_result` and mesh statistics
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

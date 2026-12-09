@@ -1,4 +1,4 @@
-# AeroForge v1.0.0
+# AeroForge v1.0.1
 
 **AeroForge** is a reproducible, AI-agent-integrated aerodynamic design, CFD automation, analysis, and optimization platform for 2D external aerodynamic analysis of airfoils.
 
@@ -109,4 +109,4 @@ See LICENSE file.
 
 ## Release Status
 
-v1.0.0 — See `AEROFORGE_V1_FINAL_RELEASE_REPORT.md` for final release status.
+v1.0.1 — See `AEROFORGE_V1_FINAL_RELEASE_REPORT.md` for final release status.

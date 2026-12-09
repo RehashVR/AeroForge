@@ -52,6 +52,11 @@ def main():
 
     case_dir = "runs/naca0012_baseline_demo"
 
+    # Initialize variables for summary section
+    n_nodes = 0
+    n_elements = 0
+    case_result = None
+
     # 1. Generate NACA 0012 airfoil
     print("1. Generating NACA 0012 airfoil...")
     naca_geom = naca4_coordinates("0012", num_points=201, chord=chord)
@@ -240,7 +245,7 @@ def main():
     print("Mesh:")
     print(f"  Nodes: {n_nodes}")
     print(f"  Elements: {n_elements}")
-    print(f"  BL layers: 30")
+    print(f"  BL layers: {bl_config.boundary_layer_layers}")
     print(f"  First cell height: 1e-5 m")
     print()
     print("CFD Conditions:")
@@ -250,10 +255,13 @@ def main():
     print(f"  Max iterations: {max_iter}")
     print(f"  Solver: SU2 8.6.0 INC_RANS k-ω SST")
     print()
-    if case_result.return_code == 0:
-        print("CFD Run: SUCCESS")
+    if case_result is not None:
+        if case_result.return_code == 0:
+            print("CFD Run: SUCCESS")
+        else:
+            print("CFD Run: FAILED (check SU2 installation)")
     else:
-        print("CFD Run: FAILED (check SU2 installation)")
+        print("CFD Run: SKIPPED (SU2 not available)")
     print()
     print("Reference values (Phase 5, fine mesh):")
     print("  CL ≈ 0.1087")

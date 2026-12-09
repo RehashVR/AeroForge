@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aeroforge"
-version = "1.0.0"
+version = "1.0.1"
 description = "Aerodynamic design, CFD automation, analysis, and optimization platform"
 readme = "README.md"
 requires-python = ">=3.12"
