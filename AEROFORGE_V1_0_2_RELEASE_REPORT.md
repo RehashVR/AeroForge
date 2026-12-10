@@ -4,8 +4,8 @@
 **Project:** AeroForge  
 **Release:** v1.0.2  
 **Status:** RELEASE CANDIDATE — TestPyPI validation pending  
-**Verified commit:** `c2cab8bee462493cb109cc387dd3a360db6a89ab`  
-**Verified CI run:** Not yet triggered (local verification only)
+**Verified commit:** `ba45767d0e11e81a7822cd6f239367085d940c29`  
+**Verified CI run:** `48547254689` — https://github.com/RehashVR/AeroForge/actions/runs/48547254689
 
 > The historical v1.0.0 report (`AEROFORGE_V1_FINAL_RELEASE_REPORT.md`) and v1.0.1 report (`AEROFORGE_V1_0_1_RELEASE_REPORT.md`) are unchanged.
 
@@ -46,7 +46,7 @@ Version `1.0.2` is declared in `pyproject.toml`. The existing `v1.0.0` tag and G
 |------|-------|
 | Package version | 1.0.2 |
 | Python requirement | >=3.12 |
-| Verified Git commit | `c2cab8bee462493cb109cc387dd3a360db6a89ab` |
+| Verified Git commit | `ba45767d0e11e81a7822cd6f239367085d940c29` |
 | Branch | master |
 | Existing tag | v1.0.0 (preserved) |
 | New tag | v1.0.2 (not yet created) |
@@ -128,31 +128,59 @@ Matplotlib and PyFluent remain **non-mandatory** — not in `[project.dependenci
 
 ---
 
-## 7. CI Results (Local Verification)
+## 7. CI Results (GitHub Actions Run `48547254689`, commit `ba45767`)
 
-All checks performed locally (CI not yet triggered for this commit):
+All jobs passed:
 
-| Check | Result |
-|-------|--------|
-| Ruff (Lint & Type Check) | Pass — 0 findings |
-| ty (Type Check, Windows) | Pass — 0 diagnostics (src/ and tests/) |
-| Python 3.12 tests | Pass — 226 passed, 1 skipped, 0 failed |
-| Documentation check | Pass — all required docs present |
-| Build Package | Pass — wheel + sdist built |
-| Wheel installation | Pass — clean environment |
-| Package version verification | Pass — `importlib.metadata.version("aeroforge") == "1.0.2"` |
-| Twine check | Pass — all artifacts valid |
-| sha256sum | Pass — artifact hashes recorded |
-| MCP project-status version | Pass — reports `1.0.2` |
-| MCP tool registration | Pass — 14 tools registered |
+| Job | Result |
+|-----|--------|
+| Lint & Type Check (ruff + ty) | Pass — 0 findings |
+| Test Suite (Python 3.12) | Pass — 225 passed, 2 skipped |
+| Test Suite (Python 3.13) | Pass — 225 passed, 2 skipped |
+| Test Suite (Windows) | Pass — 225 passed, 2 skipped |
+| Documentation Check | Pass — all required docs present |
+| Build Package | Pass — wheel + sdist built, Twine verified, sha256sum recorded |
 
-**Skipped test:** `test_cfd_e2e_fluent.py::test_end_to_end_fluent_cfd` — Reason: Mesh file not found (`C:\AeroForge\tests\..\naca0012_hybrid.bdf`). Pre-existing environmental issue; CFD tests requiring SU2 are disabled via `AEROFORGE_SKIP_CFD=1` in CI.
+**CI Skipped tests (per platform):**
+
+1. `test_cfd_e2e_fluent.py::test_end_to_end_fluent_cfd` — Reason: External ANSYS Fluent environment unavailable (license/executable not present in CI). CFD tests requiring Fluent/SU2 are disabled via `AEROFORGE_SKIP_CFD=1`.
+
+2. `test_optional_dependencies.py::TestMatplotlibOptionalImport::test_plot_function_available_when_matplotlib_installed` — Reason: Optional Matplotlib dependency not installed in CI test matrix (matplotlib only available in lint/type-check job via `.[dev,typing]`, not in test jobs via `.[dev]`). This test verifies the positive path when matplotlib IS available.
+
+**Build verification (CI):**
+- pyproject.toml version: 1.0.2
+- Installed wheel version: 1.0.2
+- Wheel passed Twine verification ✅
+- Source distribution passed Twine verification ✅
+- Version match assertion passed ✅
 
 No tests were weakened or removed.
 
 ---
 
 ## 8. Test Results
+
+### CI test results (GitHub Actions Run `48547254689`, commit `ba45767`)
+
+Each platform (Python 3.12, Python 3.13, Windows) reports:
+
+**225 passed, 2 skipped, 0 failed.**
+
+| Test File | Status (per platform) |
+|-----------|----------------------|
+| test_analysis.py | Passed |
+| test_cfd_backend_mock.py | Passed |
+| test_cfd_config.py | Passed |
+| test_cfd_e2e_fluent.py | Skipped (Fluent env unavailable) |
+| test_core.py | Passed |
+| test_geometry.py | Passed |
+| test_marker_validation.py | Passed |
+| test_mcp.py | Passed |
+| test_optimization.py | Passed |
+| test_optional_dependencies.py | Passed (1 test skipped — matplotlib unavailable) |
+| test_phase3_hybrid.py | Passed |
+| test_physics.py | Passed |
+| test_su2_config_format.py | Passed |
 
 ### Local test results (development environment)
 **Complete test suite: 226 passed, 1 skipped, 0 failed.**
@@ -173,6 +201,8 @@ No tests were weakened or removed.
 | test_physics.py | Passed |
 | test_su2_config_format.py | Passed |
 
+**Local skipped test:** `test_cfd_e2e_fluent.py::test_end_to_end_fluent_cfd` — Reason: Mesh file not found (`C:\AeroForge\tests\..\naca0012_hybrid.bdf`). Pre-existing environmental issue; CFD tests requiring SU2 are disabled via `AEROFORGE_SKIP_CFD=1` in CI.
+
 ### Clean-environment installation test results (outside repository)
 Fresh Python 3.12 virtual environment, installing the built wheel `aeroforge-1.0.2-py3-none-any.whl`:
 
@@ -192,13 +222,23 @@ Fresh Python 3.12 virtual environment, installing the built wheel `aeroforge-1.0
 
 ## 9. Build and Installation Verification
 
-### Local build artifacts (commit `c2cab8b`, this environment)
+### Local build artifacts (commit `c2cab8b`, development environment)
 `python -m build` produced both wheel and source distribution. Local artifact SHA256 hashes:
 
 | Artifact | SHA256 | Source |
 |----------|--------|--------|
 | `aeroforge-1.0.2-py3-none-any.whl` | `6f643d145290b8635f51a5d77783a0985f93819d4c64f7b74c9930c106e08485` | Local build |
 | `aeroforge-1.0.2.tar.gz` | `170dfee3ada35e92e38d905e9aba5d62b37fe630bf6e9eaabac6de8773e0c668` | Local build |
+
+### CI build artifacts (GitHub Actions Run `48547254689`, commit `ba45767`)
+The CI Build Package job produced wheel and source distribution artifacts. CI artifact SHA256 hashes recorded via `sha256sum` in the workflow:
+
+| Artifact | SHA256 | Source |
+|----------|--------|--------|
+| `aeroforge-1.0.2-py3-none-any.whl` | `1fe7d7f4d2c811d749de351f9edaa14a19f8790c5f407cb8e18a70f7a5623dd5` | CI build |
+| `aeroforge-1.0.2.tar.gz` | `735851bfd4d76236fb4d5397e7b5f96f67cc9819ce8a4b115351984ca0412ecd` | CI build |
+
+CI artifact hashes have **not** been independently downloaded from the GitHub Actions artifact store and compared against the local build hashes above. No claim is made that CI artifacts are byte-identical to local build artifacts without that comparison.
 
 ### Verification
 - `python -m twine check dist/*` passes for all local artifacts. ✅
@@ -241,14 +281,21 @@ Unchanged from v1.0.0/v1.0.1:
 
 ## 12. Release Artifact Names and SHA256 Hashes
 
-### Local build artifacts (commit `c2cab8b`, this environment)
+### Local build artifacts (commit `c2cab8b`, development environment)
 
 | Artifact | SHA256 | Source |
 |----------|--------|--------|
 | `aeroforge-1.0.2-py3-none-any.whl` | `6f643d145290b8635f51a5d77783a0985f93819d4c64f7b74c9930c106e08485` | Local build |
 | `aeroforge-1.0.2.tar.gz` | `170dfee3ada35e92e38d905e9aba5d62b37fe630bf6e9eaabac6de8773e0c668` | Local build |
 
-CI artifact SHA256 hashes will be recorded by `sha256sum` in the CI Build Package job when the workflow runs, but have not been independently downloaded and compared against the local build hashes above. No claim is made that CI artifacts are byte-identical to local build artifacts without that comparison.
+### CI build artifacts (GitHub Actions Run `48547254689`, commit `ba45767`)
+
+| Artifact | SHA256 | Source |
+|----------|--------|--------|
+| `aeroforge-1.0.2-py3-none-any.whl` | `1fe7d7f4d2c811d749de351f9edaa14a19f8790c5f407cb8e18a70f7a5623dd5` | CI build |
+| `aeroforge-1.0.2.tar.gz` | `735851bfd4d76236fb4d5397e7b5f96f67cc9819ce8a4b115351984ca0412ecd` | CI build |
+
+CI artifact hashes have **not** been independently downloaded from the GitHub Actions artifact store and compared against the local build hashes above. No claim is made that CI artifacts are byte-identical to local build artifacts without that comparison.
 
 ---
 
