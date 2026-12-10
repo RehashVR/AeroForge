@@ -20,6 +20,7 @@ never terminated.
 from __future__ import annotations
 
 import subprocess
+import sys
 import tempfile
 import time
 import os
@@ -176,6 +177,16 @@ class FluentSessionManager:
         if not self.is_available():
             raise FluentNotAvailableError(
                 "PyFluent / ANSYS Fluent is not installed or not importable"
+            )
+
+        # The configured Fluent executable path is Windows-only
+        # (C:\Program Files\ANSYS Inc\...).  Direct subprocess launch is not
+        # supported on other platforms — fail early with a clear message
+        # instead of letting subprocess.Popen raise a cryptic FileNotFoundError.
+        if sys.platform != "win32":
+            raise FluentLaunchError(
+                "Direct Fluent subprocess launch is only supported on Windows. "
+                "Configured executable: " + FLUENT_EXE
             )
 
         try:

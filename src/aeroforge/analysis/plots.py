@@ -23,6 +23,11 @@ except ImportError:
 
 
 def _save(fig: plt.Figure, out_base: Path, formats: Sequence[str] = ("png", "pdf")):
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError(
+            "matplotlib is required for plotting. "
+            "Install it with: pip install aeroforge[typing]"
+        )
     out_base.parent.mkdir(parents=True, exist_ok=True)
     saved = []
     for ext in formats:
@@ -40,6 +45,11 @@ def plot_cp_comparison(surf, case_id: str, out_base: Path,
                        exp_x: Optional[np.ndarray] = None, exp_cp: Optional[np.ndarray] = None,
                        exp_label: str = "Gregory & O'Reilly (Re=2.88e6)"):
     """Cp vs x/c, upper and lower surfaces, conventional inverted axis."""
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError(
+            "matplotlib is required for plotting. "
+            "Install it with: pip install aeroforge[typing]"
+        )
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(surf.x_upper, surf.cp_upper, "b-", lw=1.2, label=f"{case_id} upper")
     ax.plot(surf.x_lower, surf.cp_lower, "r-", lw=1.2, label=f"{case_id} lower")
@@ -56,6 +66,11 @@ def plot_cp_comparison(surf, case_id: str, out_base: Path,
 
 def plot_cf(surf, case_id: str, out_base: Path):
     """Skin-friction coefficient vs x/c (upper and lower)."""
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError(
+            "matplotlib is required for plotting. "
+            "Install it with: pip install aeroforge[typing]"
+        )
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(surf.x_upper, surf.cf_upper, "b-", label="upper")
     ax.plot(surf.x_lower, surf.cf_lower, "r-", label="lower")
@@ -69,6 +84,11 @@ def plot_cf(surf, case_id: str, out_base: Path):
 
 def plot_yplus(surf, case_id: str, out_base: Path, target: float = 1.0):
     """Wall y+ vs x/c with the design target line."""
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError(
+            "matplotlib is required for plotting. "
+            "Install it with: pip install aeroforge[typing]"
+        )
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(surf.x_upper, surf.yplus_upper, "b-", label="upper")
     ax.plot(surf.x_lower, surf.yplus_lower, "r-", label="lower")
@@ -83,6 +103,11 @@ def plot_yplus(surf, case_id: str, out_base: Path, target: float = 1.0):
 
 def plot_convergence(records, case_id: str, out_base: Path):
     """Residual convergence history (all available rms columns)."""
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError(
+            "matplotlib is required for plotting. "
+            "Install it with: pip install aeroforge[typing]"
+        )
     from aeroforge.analysis.history import RESIDUAL_COLUMNS, history_column
     fig, ax = plt.subplots(figsize=(8, 5))
     plotted = 0
@@ -110,6 +135,11 @@ def plot_convergence(records, case_id: str, out_base: Path):
 
 def plot_force_history(records, case_id: str, out_base: Path):
     """CL, CD, Cm versus iteration (three panels)."""
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError(
+            "matplotlib is required for plotting. "
+            "Install it with: pip install aeroforge[typing]"
+        )
     from aeroforge.analysis.history import history_column
     coeffs = [("CL", "Lift coefficient $C_L$"),
               ("CD", "Drag coefficient $C_D$"),
@@ -139,6 +169,11 @@ def plot_polar(cases: Dict[float, Tuple[float, float]],
 
     ``cases`` maps alpha_deg -> (CL, CD).
     """
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError(
+            "matplotlib is required for plotting. "
+            "Install it with: pip install aeroforge[typing]"
+        )
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5))
 
     alphas = sorted(cases)
@@ -175,6 +210,11 @@ def plot_grid_convergence(results: Dict[str, Dict[str, float]],
                           spacings: Dict[str, float],
                           case_label: str, out_base: Path):
     """Coefficient variation with grid spacing (3-level study)."""
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError(
+            "matplotlib is required for plotting. "
+            "Install it with: pip install aeroforge[typing]"
+        )
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.2))
     h = np.array([spacings[k] for k in ("coarse", "medium", "fine")])
     for ax, key, label in zip(
@@ -194,6 +234,11 @@ def plot_grid_convergence(results: Dict[str, Dict[str, float]],
 def plot_domain_sensitivity(domains: Dict[str, Dict[str, float]],
                             out_base: Path):
     """CL/CD/Cm for each domain extent (bar comparison)."""
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError(
+            "matplotlib is required for plotting. "
+            "Install it with: pip install aeroforge[typing]"
+        )
     names = list(domains)
     fig, axes = plt.subplots(1, 3, figsize=(12, 4))
     for ax, key, label in zip(axes, ("CL", "CD", "CM"),
@@ -211,6 +256,11 @@ def plot_domain_sensitivity(domains: Dict[str, Dict[str, float]],
 def plot_cp_exp_overlay(surf, case_id: str, exp_x, exp_cp,
                         out_base: Path, exp_label: str):
     """CFD-vs-experiment Cp overlay (upper surface focus)."""
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError(
+            "matplotlib is required for plotting. "
+            "Install it with: pip install aeroforge[typing]"
+        )
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(surf.x_upper, surf.cp_upper, "b-", lw=1.2,
             label=f"{case_id} (SST, fully turbulent)")
