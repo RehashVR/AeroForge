@@ -142,7 +142,7 @@ When workflow runs:
 pip install --index-url https://test.pypi.org/simple/ aeroforge==1.0.0
 
 # Verify
-python -c "import aeroforge; print(aeroforge.__version__)"
+python -c "from importlib.metadata import version; print(version('aeroforge'))"
 ```
 
 ### After PyPI Publish
@@ -152,7 +152,7 @@ python -c "import aeroforge; print(aeroforge.__version__)"
 pip install aeroforge==1.0.0
 
 # Verify
-python -c "import aeroforge; print(aeroforge.__version__)"
+python -c "from importlib.metadata import version; print(version('aeroforge'))"
 ```
 
 ## Version Management

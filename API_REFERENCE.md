@@ -480,6 +480,6 @@ coords: Tuple[NDArray[np.float64], NDArray[np.float64]] = naca4_coordinates("001
 ## Version Information
 
 ```python
-import aeroforge
-print(aeroforge.__version__)  # "1.0.0"
+from importlib.metadata import version
+print(version("aeroforge"))  # "1.0.1"
 ```

@@ -51,7 +51,7 @@ python -c "import gmsh; print('Gmsh:', gmsh.__version__)"
 SU2_CFD --version  # Should show 8.6.0
 
 # Check AeroForge
-python -c "import aeroforge; print('AeroForge:', aeroforge.__version__)"
+python -c "from importlib.metadata import version; print('AeroForge:', version('aeroforge'))"
 ```
 
 ## Running the Demonstration
