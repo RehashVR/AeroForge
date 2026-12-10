@@ -9,7 +9,7 @@ Uses Pint for explicit unit handling and rejects physically invalid inputs.
 
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Dict, List, Literal, Optional
 
 import numpy as np
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -247,6 +247,10 @@ class CFDConfiguration(BaseModel):
     precision: Literal["single", "double"] = Field(
         default="double", description="Floating-point precision"
     )
+
+    # Boundary condition assignments (set by MCP server)
+    _boundary_assignments: Optional[Dict[str, str]] = None
+    _boundary_warnings: Optional[List[str]] = None
 
     model_config = {"validate_assignment": True}
 

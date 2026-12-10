@@ -200,7 +200,7 @@ class SurfaceResults:
     p_lower: Optional[np.ndarray] = None
     cp_recomputed_upper: Optional[np.ndarray] = None
     cp_recomputed_lower: Optional[np.ndarray] = None
-    yplus_stats: Dict[str, float] = None
+    yplus_stats: Optional[Dict[str, float]] = None
 
     def __post_init__(self):
         if self.yplus_stats is None:
@@ -281,7 +281,7 @@ def extract_surface(filepath: str,
 
 
 def _split(points: np.ndarray, *value_arrays: np.ndarray,
-           labels: np.ndarray = None):
+           labels: Optional[np.ndarray] = None):
     """Split surface point data into upper/lower halves sorted by x.
 
     Each input value array is ravel'd; returns a flat list

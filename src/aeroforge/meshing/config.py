@@ -5,7 +5,7 @@ workflow, including domain dimensions, mesh parameters, and boundary layer
 settings.
 """
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 from typing import Literal
 
 
@@ -105,17 +105,17 @@ class MeshConfiguration(BaseModel):
         default="graded", description="Mesh size field distribution"
     )
 
-    @validator("farfield_height")
-    def farfield_height_must_be_larger_than_thickness(cls, v, values):  # noqa: N805
+    @field_validator("farfield_height")
+    def farfield_height_must_be_larger_than_thickness(cls, v, info):  # noqa: N805
         """Ensure farfield height exceeds boundary-layer thickness."""
-        thickness = values.data.get("boundary_layer_thickness", 0.01) if hasattr(values, "data") else 0.01
+        thickness = info.data.get("boundary_layer_thickness", 0.01) if info.data else 0.01
         if v <= thickness * 2:
             raise ValueError(
                 f"farfield_height ({v}) must be at least twice the boundary-layer thickness ({thickness})"
             )
         return v
 
-    @validator("farfield_length")
+    @field_validator("farfield_length")
     def farfield_length_must_be_positive(cls, v):  # noqa: N805
         """Ensure farfield length is positive."""
         if v <= 0:
@@ -148,7 +148,7 @@ class BoundaryLayerConfiguration(MeshConfiguration):
     viscous spacings.
     """
 
-    @validator("boundary_layer_growth_rate")
+    @field_validator("boundary_layer_growth_rate")
     def growth_rate_reasonable(cls, v):  # noqa: N805
         """Validate growth rate is in a reasonable range for prism layers."""
         if v < 1.05 or v > 1.4:
