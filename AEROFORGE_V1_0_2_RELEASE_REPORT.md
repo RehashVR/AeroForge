@@ -8,7 +8,7 @@
 **Tag target commit:** `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c`  
 **GitHub Release:** https://github.com/RehashVR/AeroForge/releases/tag/v1.0.2  
 **Production PyPI:** https://pypi.org/project/aeroforge/1.0.2/  
-**Final documentation commit:** `7f9c3d2` (this report update)  
+
 **Final pre-release CI run:** `48549635698` — https://github.com/RehashVR/AeroForge/actions/runs/48549635698
 
 > The historical v1.0.0 report (`AEROFORGE_V1_FINAL_RELEASE_REPORT.md`) and v1.0.1 report (`AEROFORGE_V1_0_1_RELEASE_REPORT.md`) are unchanged.
@@ -50,7 +50,7 @@ Version `1.0.2` is declared in `pyproject.toml`. The existing `v1.0.0` tag and G
 |------|-------|
 | Package version | 1.0.2 |
 | Python requirement | >=3.12 |
-| Verified Git commit (final documentation) | `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c` |
+| Verified Git commit | `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c` |
 | Release tag target commit | `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c` |
 | Branch | master |
 | Existing tag | v1.0.0 (preserved) |
@@ -446,6 +446,6 @@ All release criteria satisfied:
 - GitHub Release: https://github.com/RehashVR/AeroForge/releases/tag/v1.0.2
 - TestPyPI: https://test.pypi.org/project/aeroforge/1.0.2/
 - Production PyPI: https://pypi.org/project/aeroforge/1.0.2/
-- Final documentation commit: `7f9c3d2`
+
 
 All release criteria have been met. The package is available for installation via `pip install aeroforge==1.0.2` from production PyPI.
