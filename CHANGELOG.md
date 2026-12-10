@@ -1,5 +1,25 @@
 # AeroForge Changelog
 
+## [1.0.2] - 2026-12-10
+
+### Changed
+- Bumped version from 1.0.1 to 1.0.2 to correct MCP version reporting defect
+- MCP project-status handler now obtains version from `importlib.metadata.version("aeroforge")` with `pyproject.toml` fallback (no more stale hard-coded `0.1.0`)
+- Publishing workflow build verification now compares installed version against `pyproject.toml` version (no hard-coded constant)
+
+### Fixed
+- MCP project-status reported `0.1.0` instead of actual distribution version (`1.0.1` in v1.0.1)
+- Publish workflow contained hard-coded assertion `assert version('aeroforge') == '1.0.1'`
+
+### Added
+- Regression tests for MCP version consistency (`tests/test_mcp.py`):
+  - MCP project-status version matches `importlib.metadata.version("aeroforge")`
+  - MCP project-status does not return stale `0.1.0` constant
+  - All 14 MCP tools remain registered
+  - Tool schemas preserved
+  - Project-status response structure preserved
+  - Fallback version behavior for uninstalled source checkouts
+
 ## [1.0.1] - 2026-12-09
 
 ### Changed

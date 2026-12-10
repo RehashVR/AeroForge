@@ -540,6 +540,21 @@ class AeroForgeMCPServer:
         self.server = Server("aeroforge")
         self._setup_handlers()
     
+    def _get_version_from_pyproject(self) -> str:
+        """Read version from pyproject.toml as fallback for uninstalled source checkouts."""
+        try:
+            import tomllib
+            pyproject_path = SERVER_CONFIG.project_root / "pyproject.toml"
+            if pyproject_path.exists():
+                with open(pyproject_path, "rb") as f:
+                    data = tomllib.load(f)
+                    version = data.get("project", {}).get("version")
+                    if version:
+                        return str(version)
+        except Exception:
+            pass
+        return "unknown (not installed, no pyproject.toml)"
+    
     def _setup_handlers(self):
         """Set up tool list and call handlers using add_request_handler."""
         
@@ -581,6 +596,16 @@ class AeroForgeMCPServer:
         """Get AeroForge project status."""
         import subprocess
         
+        # Get package version from authoritative distribution metadata
+        try:
+            from importlib.metadata import version as metadata_version
+            package_version = metadata_version("aeroforge")
+        except Exception:
+            # When running from an uninstalled source checkout, distribution metadata
+            # may not be available. Fall back to pyproject.toml if present, otherwise
+            # indicate the version is unavailable rather than returning a stale value.
+            package_version = self._get_version_from_pyproject()
+        
         # Check SU2 availability
         su2_available = SERVER_CONFIG.su2_executable.exists()
         if su2_available:
@@ -605,7 +630,7 @@ class AeroForgeMCPServer:
         
         return {
             "project": "AeroForge",
-            "version": "0.1.0",
+            "version": package_version,
             "phase": 7,
             "python_version": sys.version.split()[0],
             "project_root": str(SERVER_CONFIG.project_root),
