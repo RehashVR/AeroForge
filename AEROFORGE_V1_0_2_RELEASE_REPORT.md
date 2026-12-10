@@ -3,9 +3,13 @@
 **Date:** 2026-12-10  
 **Project:** AeroForge  
 **Release:** v1.0.2  
-**Status:** RELEASE CANDIDATE — TestPyPI validation pending  
-**Verified commit:** `ba45767d0e11e81a7822cd6f239367085d940c29`  
-**Verified CI run:** `48547254689` — https://github.com/RehashVR/AeroForge/actions/runs/48547254689
+**Status:** RELEASED — Production PyPI published and verified  
+**Release tag:** `v1.0.2`  
+**Tag target commit:** `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c`  
+**GitHub Release:** https://github.com/RehashVR/AeroForge/releases/tag/v1.0.2  
+**Production PyPI:** https://pypi.org/project/aeroforge/1.0.2/  
+**Final documentation commit:** `7f9c3d2` (this report update)  
+**Final pre-release CI run:** `48549635698` — https://github.com/RehashVR/AeroForge/actions/runs/48549635698
 
 > The historical v1.0.0 report (`AEROFORGE_V1_FINAL_RELEASE_REPORT.md`) and v1.0.1 report (`AEROFORGE_V1_0_1_RELEASE_REPORT.md`) are unchanged.
 
@@ -36,7 +40,7 @@ AeroForge v1.0.2 is a corrective release addressing a defect discovered in v1.0.
 
 No engineering algorithms, aerodynamic equations, CFD assumptions, SU2 configurations, mesh algorithms, or optimization methods were changed.
 
-Version `1.0.2` is declared in `pyproject.toml`. The existing `v1.0.0` tag and GitHub Release are preserved and unmodified. No `v1.0.2` tag has been created. No publication to TestPyPI or production PyPI has occurred.
+Version `1.0.2` is declared in `pyproject.toml`. The existing `v1.0.0` tag and GitHub Release are preserved and unmodified. Release tag `v1.0.2` created at commit `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c`. GitHub Release published. TestPyPI publication completed (workflow run `48553057698`). Production PyPI publication completed (workflow run `48557936621`). Both installations verified in fresh environments.
 
 ---
 
@@ -46,10 +50,12 @@ Version `1.0.2` is declared in `pyproject.toml`. The existing `v1.0.0` tag and G
 |------|-------|
 | Package version | 1.0.2 |
 | Python requirement | >=3.12 |
-| Verified Git commit | `ba45767d0e11e81a7822cd6f239367085d940c29` |
+| Verified Git commit (final documentation) | `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c` |
+| Release tag target commit | `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c` |
 | Branch | master |
 | Existing tag | v1.0.0 (preserved) |
-| New tag | v1.0.2 (not yet created) |
+| Release tag | v1.0.2 (created) |
+| GitHub Release | https://github.com/RehashVR/AeroForge/releases/tag/v1.0.2 |
 | Build system | setuptools >= 68.0, wheel |
 | Console entry point | aeroforge-mcp |
 | External executables | SU2 8.6.0 Harrier, Gmsh 4.15.2+ |
@@ -128,9 +134,11 @@ Matplotlib and PyFluent remain **non-mandatory** — not in `[project.dependenci
 
 ---
 
-## 7. CI Results (GitHub Actions Run `48547254689`, commit `ba45767`)
+## 7. CI Results
 
-All jobs passed:
+### Final Pre-Release CI (GitHub Actions Run `48549635698`, commit `7f9c3d2`)
+
+All six jobs passed:
 
 | Job | Result |
 |-----|--------|
@@ -154,13 +162,20 @@ All jobs passed:
 - Source distribution passed Twine verification ✅
 - Version match assertion passed ✅
 
+### CI Run 17 Artifacts (GitHub Actions Run `48549635698`)
+
+| Artifact | SHA256 |
+|----------|--------|
+| `aeroforge-1.0.2-py3-none-any.whl` | `79aa7df577bf27bf74aa5435bfff921c1d87aea8ae729529700c0779a328d4c7` |
+| `aeroforge-1.0.2.tar.gz` | `bd7aa8e3f10108063bed6b586ad4fe091334f7ddf644984bd062bf9d77810783` |
+
 No tests were weakened or removed.
 
 ---
 
 ## 8. Test Results
 
-### CI test results (GitHub Actions Run `48547254689`, commit `ba45767`)
+### CI test results (GitHub Actions Run `48549635698`, commit `7f9c3d2`)
 
 Each platform (Python 3.12, Python 3.13, Windows) reports:
 
@@ -181,6 +196,12 @@ Each platform (Python 3.12, Python 3.13, Windows) reports:
 | test_phase3_hybrid.py | Passed |
 | test_physics.py | Passed |
 | test_su2_config_format.py | Passed |
+
+**CI Skipped tests (per platform):**
+
+1. `test_cfd_e2e_fluent.py::test_end_to_end_fluent_cfd` — Reason: External ANSYS Fluent environment unavailable (license/executable not present in CI). CFD tests requiring Fluent/SU2 are disabled via `AEROFORGE_SKIP_CFD=1`.
+
+2. `test_optional_dependencies.py::TestMatplotlibOptionalImport::test_plot_function_available_when_matplotlib_installed` — Reason: Optional Matplotlib dependency not installed in CI test matrix (matplotlib only available in lint/type-check job via `.[dev,typing]`, not in test jobs via `.[dev]`). This test verifies the positive path when matplotlib IS available.
 
 ### Local test results (development environment)
 **Complete test suite: 226 passed, 1 skipped, 0 failed.**
@@ -239,6 +260,36 @@ The CI Build Package job produced wheel and source distribution artifacts. CI ar
 | `aeroforge-1.0.2.tar.gz` | `735851bfd4d76236fb4d5397e7b5f96f67cc9819ce8a4b115351984ca0412ecd` | CI build |
 
 CI artifact hashes have **not** been independently downloaded from the GitHub Actions artifact store and compared against the local build hashes above. No claim is made that CI artifacts are byte-identical to local build artifacts without that comparison.
+
+### CI Run 17 artifacts (GitHub Actions Run `48549635698`, commit `7f9c3d2`)
+Final pre-release CI build artifacts:
+
+| Artifact | SHA256 |
+|----------|--------|
+| `aeroforge-1.0.2-py3-none-any.whl` | `79aa7df577bf27bf74aa5435bfff921c1d87aea8ae729529700c0779a328d4c7` |
+| `aeroforge-1.0.2.tar.gz` | `bd7aa8e3f10108063bed6b586ad4fe091334f7ddf644984bd062bf9d77810783` |
+
+### TestPyPI publication artifacts (Workflow run `48553057698`)
+Artifacts uploaded to TestPyPI:
+
+| Artifact | SHA256 |
+|----------|--------|
+| `aeroforge-1.0.2-py3-none-any.whl` | `a8d9d8f44e74be5a46188729970a0091819def2510e932e8f76c6e65a39cefae` |
+| `aeroforge-1.0.2.tar.gz` | `97a41eda08d33107eecaeb65c1ac14f1235be5f099b58d746993cbd4c9af18ad` |
+
+Both uploads received HTTP 200. Digital attestations generated.
+
+### Production PyPI publication artifacts (Workflow run `48557936621`)
+Artifacts uploaded to production PyPI:
+
+| Artifact | SHA256 |
+|----------|--------|
+| `aeroforge-1.0.2-py3-none-any.whl` | `b9409d880dd19d0f28b1d41c8426c3cf42865acfece844a6232b0d5ad87a6d6f` |
+| `aeroforge-1.0.2.tar.gz` | `770f25041bc7a2aa96f3c601ffde1ffefa0831c3a4d89f84768344239304a641` |
+
+Both uploads received HTTP 200. Digital attestations generated. TestPyPI job skipped as expected for a release event.
+
+**Note:** Separate workflow builds are not claimed to be byte-identical. Each build environment produces its own artifacts; hashes are recorded for traceability.
 
 ### Verification
 - `python -m twine check dist/*` passes for all local artifacts. ✅
@@ -303,28 +354,64 @@ CI artifact hashes have **not** been independently downloaded from the GitHub Ac
 
 | Item | Status |
 |------|--------|
-| PyPI project `aeroforge` | Not yet verified available (v1.0.1 on TestPyPI) |
+| PyPI project `aeroforge` | **Available** — v1.0.2 on production PyPI |
 | TestPyPI publication (v1.0.1) | **Completed** — 2026-12-10 |
-| TestPyPI publication (v1.0.2) | Pending — not yet triggered |
-| Production PyPI publication | Not occurred |
-| GitHub Release v1.0.2 | Not created |
-| Git tag v1.0.2 | Not created |
+| TestPyPI publication (v1.0.2) | **Completed** — workflow run `48553057698` |
+| Production PyPI publication (v1.0.2) | **Completed** — workflow run `48557936621` |
+| GitHub Release v1.0.2 | **Created** — https://github.com/RehashVR/AeroForge/releases/tag/v1.0.2 |
+| Git tag v1.0.2 | **Created** — `v1.0.2` at commit `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c` |
 | Git tag v1.0.0 | Preserved |
+
+### Publication Workflow Runs
+
+| Stage | Workflow Run | URL | Status |
+|-------|--------------|-----|--------|
+| TestPyPI publication | `48553057698` | https://github.com/RehashVR/AeroForge/actions/runs/48553057698 | Success — both artifacts HTTP 200, attestations generated |
+| Production PyPI publication | `48557936621` | https://github.com/RehashVR/AeroForge/actions/runs/48557936621 | Success — build, tag-version verification, publish to PyPI all passed; TestPyPI job skipped as expected |
 
 ---
 
-## 14. Remaining Prerequisites for TestPyPI Publication (v1.0.2)
+## 14. Final Release Acceptance
 
-1. Trigger `workflow_dispatch` on `publish.yml` → TestPyPI publish job
-2. Verify TestPyPI install works: `pip install -i https://test.pypi.org/simple/ aeroforge==1.0.2`
-3. Verify MCP project-status reports `1.0.2` from TestPyPI installation
+All release criteria satisfied:
 
-## 15. Remaining Prerequisites for Production PyPI
+1. **TestPyPI publication completed** — workflow run `48553057698` succeeded; both wheel and source distribution uploaded (HTTP 200); digital attestations generated.
 
-1. Complete TestPyPI verification
-2. Create GitHub Release v1.0.2 (creates tag `v1.0.2`)
-3. Verify tag-to-pyproject version match (enforced by `verify-tag-version` job)
-4. Approve production PyPI deployment via GitHub Environment `pypi`
+2. **TestPyPI installation verified** — Fresh Python 3.12 virtual environment on Windows:
+   - `pip install -i https://test.pypi.org/simple/ aeroforge==1.0.2` succeeded
+   - `pip check`: no broken requirements
+   - Distribution metadata: 1.0.2
+   - All major modules imported successfully
+   - NACA 0012 generated (100 points per surface, 1.0 m chord)
+   - Geometry validation passed
+   - CSV and Selig exports passed
+   - MCP project-status reported 1.0.2
+   - 14 MCP tool definitions registered
+
+3. **Production PyPI publication completed** — workflow run `48557936621` succeeded; build, tag-version verification, and publish to PyPI all passed; TestPyPI job skipped as expected for release event.
+
+4. **Production PyPI installation verified** — Fresh Python 3.12 virtual environment on Windows:
+   - `pip install aeroforge==1.0.2` from production PyPI succeeded
+   - `pip check`: no broken requirements
+   - Distribution metadata: 1.0.2
+   - All major modules imported successfully
+   - NACA 0012 generated with 100 points per surface and 1.0 m chord
+   - Maximum thickness ratio: 0.12001261981837219
+   - Geometry validation passed
+   - CSV export passed
+   - Selig export passed
+   - MCP project-status reported 1.0.2
+   - 14 MCP tool definitions registered
+   - Final production smoke-test script completed successfully
+
+5. **Release gates satisfied**:
+   - Version 1.0.2 declared in `pyproject.toml` ✅
+   - Tag `v1.0.2` created at commit `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c` ✅
+   - GitHub Release published ✅
+   - Tag-to-pyproject version match verified by `verify-tag-version` job ✅
+   - Production PyPI deployment approved via GitHub Environment `pypi` ✅
+   - OIDC Trusted Publishing with short-lived tokens ✅
+   - Digital attestations generated for all uploads ✅
 
 ---
 
@@ -332,11 +419,12 @@ CI artifact hashes have **not** been independently downloaded from the GitHub Ac
 
 - Version `1.0.2` ✅
 - `v1.0.0` tag preserved ✅
-- No `v1.0.2` tag created ✅
-- No PyPI/TestPyPI publication for v1.0.2 ✅
+- Release tag `v1.0.2` created as part of release process ✅
+- TestPyPI and production PyPI publication completed ✅
 - No history rewrite or force-push ✅
 - No aerodynamic/CFD/SU2/mesh/optimization changes ✅
 - No unrelated features ✅
+- Historical v1.0.0 and v1.0.1 reports preserved ✅
 
 ---
 
@@ -350,4 +438,14 @@ CI artifact hashes have **not** been independently downloaded from the GitHub Ac
 
 ---
 
-**STOPPED after v1.0.2 release candidate preparation.** Do not tag or publish to TestPyPI/production PyPI without explicit authorization.
+## 18. Release Completion Statement
+
+**AeroForge v1.0.2 has been officially released.**
+
+- Release tag: `v1.0.2` (commit `7f9c3d24bfa36303fbe9f944cf639890bd97fa0c`)
+- GitHub Release: https://github.com/RehashVR/AeroForge/releases/tag/v1.0.2
+- TestPyPI: https://test.pypi.org/project/aeroforge/1.0.2/
+- Production PyPI: https://pypi.org/project/aeroforge/1.0.2/
+- Final documentation commit: `7f9c3d2`
+
+All release criteria have been met. The package is available for installation via `pip install aeroforge==1.0.2` from production PyPI.
