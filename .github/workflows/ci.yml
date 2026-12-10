@@ -97,16 +97,7 @@ jobs:
         run: |
           ls -la dist/
           python -m pip install dist/*.whl
-          python -c "
-import tomllib
-from importlib.metadata import version
-with open('pyproject.toml', 'rb') as f:
-    pyproject_version = tomllib.load(f)['project']['version']
-installed_version = version('aeroforge')
-print('pyproject.toml version:', pyproject_version)
-print('Installed wheel version:', installed_version)
-assert installed_version == pyproject_version, f'Version mismatch: installed={installed_version}, pyproject={pyproject_version}'
-"
+          python -c "import tomllib; from importlib.metadata import version; f = open('pyproject.toml', 'rb'); pyproject_version = tomllib.load(f)['project']['version']; f.close(); installed_version = version('aeroforge'); print('pyproject.toml version:', pyproject_version); print('Installed wheel version:', installed_version); assert installed_version == pyproject_version, f'Version mismatch: installed={installed_version}, pyproject={pyproject_version}'"
           python -m twine check dist/*
           sha256sum dist/*
       - name: Upload build artifacts
