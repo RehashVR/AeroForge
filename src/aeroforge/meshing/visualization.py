@@ -79,7 +79,10 @@ def plot_mesh(
         Absolute path to the saved PNG file.
     """
     if not HAS_MATPLOTLIB:
-        raise RuntimeError("matplotlib is required for visualization")
+        raise RuntimeError(
+            "matplotlib is required for visualization. "
+            "Install it with: pip install aeroforge[plot]"
+        )
 
     # Classify quads by wall proximity
     classification = classify_quads_by_wall_proximity(airfoil_curve_tags)
@@ -196,7 +199,10 @@ def plot_near_wall(
         Absolute path to the saved PNG file.
     """
     if not HAS_MATPLOTLIB:
-        raise RuntimeError("matplotlib is required for visualization")
+        raise RuntimeError(
+            "matplotlib is required for visualization. "
+            "Install it with: pip install aeroforge[plot]"
+        )
 
     classification = classify_quads_by_wall_proximity(airfoil_curve_tags)
     bl_quads = set(classification.get("bl_quads", []))
@@ -313,7 +319,10 @@ def plot_refinement_regions(
         Absolute path to the saved PNG file.
     """
     if not HAS_MATPLOTLIB:
-        raise RuntimeError("matplotlib is required for visualization")
+        raise RuntimeError(
+            "matplotlib is required for visualization. "
+            "Install it with: pip install aeroforge[plot]"
+        )
 
     fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
 

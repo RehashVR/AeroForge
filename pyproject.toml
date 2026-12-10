@@ -24,9 +24,16 @@ dev = [
     "ruff>=0.8",
     "ty>=1.0",
 ]
-# Optional dependencies required for static type checking of modules that
-# import matplotlib / PyFluent.  These are NOT runtime dependencies — the
-# corresponding modules degrade gracefully when they are absent.
+# Optional runtime dependencies.  Matplotlib and PyFluent are NOT mandatory;
+# modules that import them degrade gracefully when absent.
+plot = [
+    "matplotlib>=3.5",
+]
+fluent = [
+    "ansys-fluent-core>=0.40",
+]
+# Combined optional set required for CI static type checking (ty must be able
+# to resolve matplotlib / PyFluent imports).  Not a runtime dependency.
 typing = [
     "matplotlib>=3.5",
     "ansys-fluent-core>=0.40",

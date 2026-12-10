@@ -26,7 +26,7 @@ def _save(fig: plt.Figure, out_base: Path, formats: Sequence[str] = ("png", "pdf
     if not HAS_MATPLOTLIB:
         raise RuntimeError(
             "matplotlib is required for plotting. "
-            "Install it with: pip install aeroforge[typing]"
+            "Install it with: pip install aeroforge[plot]"
         )
     out_base.parent.mkdir(parents=True, exist_ok=True)
     saved = []
@@ -48,7 +48,7 @@ def plot_cp_comparison(surf, case_id: str, out_base: Path,
     if not HAS_MATPLOTLIB:
         raise RuntimeError(
             "matplotlib is required for plotting. "
-            "Install it with: pip install aeroforge[typing]"
+            "Install it with: pip install aeroforge[plot]"
         )
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(surf.x_upper, surf.cp_upper, "b-", lw=1.2, label=f"{case_id} upper")
@@ -69,7 +69,7 @@ def plot_cf(surf, case_id: str, out_base: Path):
     if not HAS_MATPLOTLIB:
         raise RuntimeError(
             "matplotlib is required for plotting. "
-            "Install it with: pip install aeroforge[typing]"
+            "Install it with: pip install aeroforge[plot]"
         )
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(surf.x_upper, surf.cf_upper, "b-", label="upper")
@@ -87,7 +87,7 @@ def plot_yplus(surf, case_id: str, out_base: Path, target: float = 1.0):
     if not HAS_MATPLOTLIB:
         raise RuntimeError(
             "matplotlib is required for plotting. "
-            "Install it with: pip install aeroforge[typing]"
+            "Install it with: pip install aeroforge[plot]"
         )
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(surf.x_upper, surf.yplus_upper, "b-", label="upper")
@@ -106,7 +106,7 @@ def plot_convergence(records, case_id: str, out_base: Path):
     if not HAS_MATPLOTLIB:
         raise RuntimeError(
             "matplotlib is required for plotting. "
-            "Install it with: pip install aeroforge[typing]"
+            "Install it with: pip install aeroforge[plot]"
         )
     from aeroforge.analysis.history import RESIDUAL_COLUMNS, history_column
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -138,7 +138,7 @@ def plot_force_history(records, case_id: str, out_base: Path):
     if not HAS_MATPLOTLIB:
         raise RuntimeError(
             "matplotlib is required for plotting. "
-            "Install it with: pip install aeroforge[typing]"
+            "Install it with: pip install aeroforge[plot]"
         )
     from aeroforge.analysis.history import history_column
     coeffs = [("CL", "Lift coefficient $C_L$"),
@@ -172,7 +172,7 @@ def plot_polar(cases: Dict[float, Tuple[float, float]],
     if not HAS_MATPLOTLIB:
         raise RuntimeError(
             "matplotlib is required for plotting. "
-            "Install it with: pip install aeroforge[typing]"
+            "Install it with: pip install aeroforge[plot]"
         )
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5))
 
@@ -213,7 +213,7 @@ def plot_grid_convergence(results: Dict[str, Dict[str, float]],
     if not HAS_MATPLOTLIB:
         raise RuntimeError(
             "matplotlib is required for plotting. "
-            "Install it with: pip install aeroforge[typing]"
+            "Install it with: pip install aeroforge[plot]"
         )
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.2))
     h = np.array([spacings[k] for k in ("coarse", "medium", "fine")])
@@ -237,7 +237,7 @@ def plot_domain_sensitivity(domains: Dict[str, Dict[str, float]],
     if not HAS_MATPLOTLIB:
         raise RuntimeError(
             "matplotlib is required for plotting. "
-            "Install it with: pip install aeroforge[typing]"
+            "Install it with: pip install aeroforge[plot]"
         )
     names = list(domains)
     fig, axes = plt.subplots(1, 3, figsize=(12, 4))
@@ -259,7 +259,7 @@ def plot_cp_exp_overlay(surf, case_id: str, exp_x, exp_cp,
     if not HAS_MATPLOTLIB:
         raise RuntimeError(
             "matplotlib is required for plotting. "
-            "Install it with: pip install aeroforge[typing]"
+            "Install it with: pip install aeroforge[plot]"
         )
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(surf.x_upper, surf.cp_upper, "b-", lw=1.2,

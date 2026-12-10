@@ -8,6 +8,13 @@
 - Scoped `id-token: write` permission to publishing jobs only in publish.yml
 - Added tag version verification step to publish.yml before production publishing
 - Fixed NACA 0012 demonstration: BL layers count corrected (20, not 30), variable scope fixes for `case_result` and mesh statistics
+- Separated optional runtime dependencies: new `plot` extra (matplotlib) and `fluent` extra (PyFluent); `typing` extra retained for CI static analysis
+- Plotting error messages now recommend `pip install aeroforge[plot]`
+- Fixed package version verification in CI and publish workflows: uses `importlib.metadata.version("aeroforge")` instead of the non-existent `aeroforge.__version__`, with an assert that the installed version equals 1.0.1
+- Added `twine check` and `sha256sum` artifact validation to CI Build Package and publish build jobs
+
+### Fixed
+- `AttributeError: module 'aeroforge' has no attribute '__version__'` during package version verification
 
 ## [1.0.0] - 2026-12-08
 

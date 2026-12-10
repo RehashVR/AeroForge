@@ -90,7 +90,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install build
-        run: pip install build
+        run: pip install build twine
       - name: Build package
         run: python -m build
       - name: Verify build artifacts
@@ -98,6 +98,8 @@ jobs:
           ls -la dist/
           python -m pip install dist/*.whl
           python -c "import aeroforge; from importlib.metadata import version; print('Version:', version('aeroforge')); assert version('aeroforge') == '1.0.1'"
+          python -m twine check dist/*
+          sha256sum dist/*
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
