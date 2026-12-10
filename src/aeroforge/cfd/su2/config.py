@@ -289,7 +289,7 @@ class SU2RuntimeConfig(BaseModel):
             "MG_CYCLE": c.su2_mg_cycle,
             "CONV_CRITERIA": "CAUCHY",
             "CONV_RESIDUAL_MINVAL": c.su2_convergence_min,
-            "EXT_ITER": c.cfd.max_iterations if hasattr(c.cfd, "max_iterations") else 1000,
+            "EXT_ITER": c.numerical.max_iterations if hasattr(c.numerical, "max_iterations") else 1000,
             "INNER_ITER": 1,
             "LINEAR_SOLVER": "GMRES",
             "LINEAR_SOLVER_PREC": "ILU",

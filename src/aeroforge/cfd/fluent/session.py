@@ -34,15 +34,15 @@ from aeroforge.cfd.exceptions import (
 
 # PyFluent is an optional dependency.  Import it lazily so that
 # ``import aeroforge.cfd.fluent.session`` works without PyFluent installed.
-_pyfluent = None
-_FluentVersion = None
-_Dimension = None
-_Precision = None
-_UIMode = None
-_connect_to_fluent = None
-_launch_fluent = None
-_solver = None
-_PyFluentDeprecationWarning = None
+_pyfluent: Optional[Any] = None
+_FluentVersion: Optional[Any] = None
+_Dimension: Optional[Any] = None
+_Precision: Optional[Any] = None
+_UIMode: Optional[Any] = None
+_connect_to_fluent: Optional[Any] = None
+_launch_fluent: Optional[Any] = None
+_solver: Optional[Any] = None
+_PyFluentDeprecationWarning: Optional[Any] = None
 
 
 def _import_pyfluent():
@@ -67,9 +67,10 @@ def _import_pyfluent():
             from ansys.fluent.core.solver import Solver as _solver_mod  # noqa: N813
         except Exception:
             _solver_mod = None
-        from ansys.fluent.core.exceptions import (
-            PyFluentDeprecationWarning as _PyFluentDeprecationWarning_mod,
-        )
+        try:
+            from ansys.fluent.core.exceptions import PyFluentDeprecationWarning as _pyfluent_deprecation_warning_mod  # type: ignore  # noqa: N813
+        except ImportError:
+            _pyfluent_deprecation_warning_mod = None
 
         _pyfluent = _pyfluent_mod
         _FluentVersion = _FluentVersion_mod
@@ -79,10 +80,11 @@ def _import_pyfluent():
         _connect_to_fluent = _connect_to_fluent_mod
         _launch_fluent = _launch_fluent_mod
         _solver = _solver_mod
-        _PyFluentDeprecationWarning = _PyFluentDeprecationWarning_mod
+        _pyfluent_deprecation_warning = _pyfluent_deprecation_warning_mod
 
         # Suppress PyFluent deprecation warnings when available.
-        warnings.filterwarnings("ignore", category=_PyFluentDeprecationWarning)
+        if _PyFluentDeprecationWarning is not None:
+            warnings.filterwarnings("ignore", category=_PyFluentDeprecationWarning)
         return True
     except ImportError:
         _pyfluent = None
@@ -221,6 +223,12 @@ class FluentSessionManager:
                 "ansys.fluent.core.solver.Solver is not importable"
             )
 
+        assert _UIMode is not None
+        assert _Precision is not None
+        assert _Dimension is not None
+        assert _solver is not None
+        assert _FluentVersion is not None
+
         ui_mode_value = _UIMode.NO_GUI_OR_GRAPHICS
         precision_value = _Precision.DOUBLE if precision == "double" else _Precision.SINGLE
         dimension_value = _Dimension.TWO
@@ -271,6 +279,8 @@ class FluentSessionManager:
             raise FluentLaunchError(
                 "ansys.fluent.core.connect_to_fluent is not importable"
             )
+
+        assert _connect_to_fluent is not None
 
         # Create a temporary server-info file. mkstemp returns (fd, path);
         # close the fd immediately — Fluent will open the path itself.
@@ -374,6 +384,8 @@ class FluentSessionManager:
             raise FluentNotAvailableError(
                 "PyFluent / ANSYS Fluent is not installed or not importable"
             )
+
+        assert _connect_to_fluent is not None
 
         try:
             if port is not None:

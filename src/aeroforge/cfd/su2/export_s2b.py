@@ -262,7 +262,7 @@ def export_mesh_to_su2b(
     volume_elements: Dict[int, Tuple[np.ndarray, int]],
     marker_edges: Dict[str, List[Tuple[int, int]]],
     config: SU2MeshExportConfig,
-    su2_marker_types: dict = None,
+    su2_marker_types: Optional[dict] = None,
 ) -> str:
     """Export a mesh to SU2 8.6.0 binary format (.su2b).
 

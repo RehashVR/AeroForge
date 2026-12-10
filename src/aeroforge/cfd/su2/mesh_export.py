@@ -16,7 +16,7 @@ import numpy as np
 try:
     import gmsh
 except ImportError:
-    gmsh = None  # type: ignore
+    gmsh = None
 
 from aeroforge.cfd.su2.config import SU2MeshExportConfig
 
@@ -89,6 +89,7 @@ GMSH_ELEMENT_NAMES = {
 
 def _get_gmsh_entities(dim: int) -> Dict[int, str]:
     """Get physical groups of given dimension as {tag: name} dict."""
+    assert gmsh is not None
     groups = gmsh.model.getPhysicalGroups(dim)
     return {tag: gmsh.model.getPhysicalName(dim, tag) for dim, tag in groups}
 
@@ -104,6 +105,7 @@ def _extract_volume_elements(
         Dictionary mapping Gmsh element type to (connectivity_array, SU2_element_type).
         connectivity_array is flattened 1D array of 0-based node indices.
     """
+    assert gmsh is not None
     elements: Dict[int, Tuple[np.ndarray, int]] = {}
     volume_groups = _get_gmsh_entities(2)
 
@@ -141,7 +143,7 @@ def _extract_volume_elements(
 
 def _extract_boundary_edges(
     node_to_idx: Dict[int, int],
-) -> Dict[str, List[Tuple[int, int, int]]]:
+) -> Dict[str, List[Tuple[int, int]]]:
     """Extract boundary edges from 1D physical groups.
 
     For SU2 2D format, boundary conditions are applied to edges of volume elements.
@@ -149,11 +151,12 @@ def _extract_boundary_edges(
 
     Returns
     -------
-    Dict[str, List[Tuple[int, int, int]]]
-        Dictionary mapping physical group name to list of (volume_elem_global_idx, edge_local_idx, marker_tag).
+    Dict[str, List[Tuple[int, int]]]
+        Dictionary mapping physical group name to list of (volume_elem_global_idx, edge_local_idx).
         Volume element index is 1-based (as written in NELEM section).
         Edge index is 1-based (1,2,3 for triangle; 1,2,3,4 for quad).
     """
+    assert gmsh is not None
     boundary_groups = _get_gmsh_entities(1)
     
     # First, build a mapping from boundary node pairs to volume element edges
@@ -296,7 +299,7 @@ def _write_su2_ascii(
 
 
 def export_mesh_to_su2(
-    output_path: str,
+    output_path: Path,
     config: Optional[SU2MeshExportConfig] = None,
     finalize_gmsh: bool = True,
 ) -> str:
