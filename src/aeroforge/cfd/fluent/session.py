@@ -80,7 +80,7 @@ def _import_pyfluent():
         _connect_to_fluent = _connect_to_fluent_mod
         _launch_fluent = _launch_fluent_mod
         _solver = _solver_mod
-        _pyfluent_deprecation_warning = _pyfluent_deprecation_warning_mod
+        _PyFluentDeprecationWarning = _pyfluent_deprecation_warning_mod
 
         # Suppress PyFluent deprecation warnings when available.
         if _PyFluentDeprecationWarning is not None:
@@ -303,11 +303,14 @@ class FluentSessionManager:
             "(set-session-idle-timeout 300)",
         ]
 
+        # CREATE_NEW_PROCESS_GROUP is Windows-only; use getattr so Linux
+        # type checking doesn't fail on the missing attribute.
+        creationflags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
         proc = subprocess.Popen(
             cmd,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+            creationflags=creationflags,
         )
 
         # Wait for the sifile to appear (Fluent writes it on startup).
